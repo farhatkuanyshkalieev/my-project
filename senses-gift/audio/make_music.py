@@ -16,11 +16,11 @@ LEN = 19.0
 TARGET_LUFS = -16.0
 
 VIDEOS = {
-    # name: (track file, source bpm, key moment in video seconds, allow a quiet break in the excerpt)
+    # name: (track file, source bpm, key moment (s), allow a quiet break in the excerpt, bed loudness LUFS)
     # Mixkit free-license tracks (assets.mixkit.co/music/<id>/<id>.mp3)
-    "senses": ("mixkit_130", 123.0, 13.5, True),   # Tech House Vibes — Alejandro Magaña
-    "serum": ("mixkit_132", 123.0, 11.0, True),    # hazy, hypnotic electronica — Alejandro Magaña
-    "hint": ("mixkit_163", 117.5, 10.0, True),     # relaxed R&B groove
+    "senses": ("mixkit_130", 123.0, 13.5, True, -16.0),   # Tech House Vibes — Alejandro Magaña
+    "serum": ("mixkit_132", 123.0, 11.0, True, -16.0),    # hazy, hypnotic electronica — Alejandro Magaña
+    "hint": ("mixkit_163", 117.5, 10.0, True, -19.0),     # placeholder, see audition
 }
 
 
@@ -29,7 +29,8 @@ def stretch(src, ratio, dst):
                     "-filter:a", f"atempo={ratio:.5f}", "-ar", str(SR), "-ac", "2", dst], check=True)
 
 
-for name, (track, bpm, key, allow_break) in VIDEOS.items():
+def fit(track, bpm, key, allow_break, out_path, target=TARGET_LUFS):
+    """Stretch `track` to 120 BPM and write a 19 s excerpt whose energy lift lands on `key`."""
     src = os.path.join(HERE, "tracks", track + ".wav")
     tmp = os.path.join(HERE, "tracks", track + "_120.wav")
     stretch(src, 120.0 / bpm, tmp)
@@ -64,7 +65,13 @@ for name, (track, bpm, key, allow_break) in VIDEOS.items():
     seg[:, :fi] *= np.linspace(0, 1, fi)
     seg[:, -fo:] *= np.linspace(1, 0, fo) ** 1.5
     lufs = pyloudnorm.Meter(SR).integrated_loudness(seg.T)
-    seg *= 10 ** ((TARGET_LUFS - lufs) / 20)  # beds sit at -16 LUFS so the pack SFX read clearly on top
+    seg *= 10 ** ((target - lufs) / 20)  # beds sit at -16 LUFS so the pack SFX read clearly on top
     seg = np.clip(seg, -0.99, 0.99)
-    wavfile.write(os.path.join(OUT, f"{name}_music.wav"), SR, (seg.T * 32767).astype(np.int16))
-    print(f"{name:7s} {track:14s} offset={o:6.2f}s lift={lift:+.1f}dB at video {key}s")
+    wavfile.write(out_path, SR, (seg.T * 32767).astype(np.int16))
+    return o, lift
+
+
+if __name__ == "__main__":
+    for name, (track, bpm, key, allow_break, target) in VIDEOS.items():
+        o, lift = fit(track, bpm, key, allow_break, os.path.join(OUT, f"{name}_music.wav"), target)
+        print(f"{name:7s} {track:14s} offset={o:6.2f}s lift={lift:+.1f}dB at video {key}s")
