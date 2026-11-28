@@ -47,8 +47,8 @@ export const SensesGift: React.FC = () => {
       })}
       </AbsoluteFill>
       <Grain />
-      <Audio src={staticFile("audio/music.wav")} volume={1} />
-      <Audio src={staticFile("audio/sfx.wav")} volume={1} />
+      <Audio src={staticFile("audio/senses_music.wav")} volume={1} />
+      <Audio src={staticFile("audio/senses_sfx.wav")} volume={1} />
     </AbsoluteFill>
   );
 };

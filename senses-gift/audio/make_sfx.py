@@ -1,0 +1,61 @@
+"""SFX tracks for all three videos — only samples from the user's pack (audio/pack/), peak-aligned to
+on-screen events. Music beds come from make_music.py (user's own tracks)."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(__file__))
+from lib import SR, clip, hit, make_ir, norm, np, reverb, write  # noqa: E402
+
+LEN = 19.0
+OUT = os.path.join(os.path.dirname(__file__), "..", "public", "audio")
+
+
+def track(events):
+    buf = np.zeros((2, int(SR * LEN)))
+    for e in events:
+        (clip if e[0] == "clip" else hit)(buf, *e[1:])
+    return norm(reverb(buf, 0.1, make_ir(1.2, 5.0, 7000)), -6.0)
+
+
+# Idea 1 «5 чувств»
+SENSES = [
+    ("hit", "bulk3", 0.02, 0.35, -0.2), ("hit", "bulk2", 0.29, 0.35, 0.2, 1.12), ("hit", "bulk3", 0.42, 0.35, 0.0, 1.25),
+    ("hit", "whoosh_3d", 0.98, 0.45), ("hit", "cut", 1.0, 0.6),
+    ("hit", "whoosh_elec", 2.0, 0.45, -0.2), ("hit", "whoosh", 4.5, 0.4, 0.3), ("hit", "whoosh", 7.0, 0.4, -0.3, 1.1),
+    ("hit", "whoosh_elec", 9.5, 0.45, 0.2), ("hit", "whoosh", 16.0, 0.4),
+    ("hit", "bulk1", 5.0, 0.45),
+    ("hit", "bulk4", 7.25, 0.3, -0.5), ("hit", "bulk5", 7.4, 0.3, 0.0, 1.15), ("hit", "bulk4", 7.55, 0.3, 0.5, 1.3),
+    ("hit", "bulk2", 9.7, 0.35, 0.0, 0.85),
+    ("hit", "bulk5", 9.9, 0.25, -0.5), ("hit", "bulk5", 10.4, 0.25, 0.5), ("hit", "bulk5", 10.83, 0.25),
+    ("hit", "click", 11.12, 0.35), ("hit", "whoosh_3d", 12.45, 0.5), ("hit", "riser", 13.48, 0.4),
+    ("hit", "bulk2", 12.5, 0.32, -0.5), ("hit", "bulk3", 12.7, 0.32, 0.5, 1.1), ("hit", "bulk2", 12.9, 0.32, -0.3, 1.2),
+    ("hit", "bulk3", 13.1, 0.32, 0.3, 1.3),
+    ("hit", "cut", 13.5, 0.6), ("hit", "click", 17.0, 0.4),
+]
+
+# Idea 2 «Сертификат-сыворотка»
+SERUM = [
+    ("hit", "whoosh_elec", 0.15, 0.4), ("hit", "bulk5", 0.6, 0.2, 0.0, 0.8), ("hit", "bulk4", 1.0, 0.25, 0.0, 0.9),
+    ("hit", "bulk4", 1.35, 0.3, 0.0, 1.2), ("hit", "bulk1", 2.0, 0.6), ("hit", "whoosh", 2.45, 0.4),
+    ("hit", "bulk2", 3.0, 0.33, -0.3), ("hit", "bulk3", 4.0, 0.33, 0.3, 1.08), ("hit", "bulk2", 5.0, 0.33, -0.3, 1.16),
+    ("hit", "bulk3", 6.0, 0.33, 0.3, 1.24), ("hit", "bulk2", 7.0, 0.33, -0.3, 1.32),
+    ("hit", "cut", 8.0, 0.45), ("hit", "whoosh_elec", 8.5, 0.45),
+    ("hit", "bulk5", 9.0, 0.22, -0.4), ("hit", "bulk5", 9.4, 0.22, 0.4, 1.15), ("hit", "bulk5", 9.75, 0.22, 0.0, 0.9),
+    ("hit", "riser", 10.98, 0.4), ("hit", "whoosh_3d", 10.95, 0.45), ("hit", "cut", 11.0, 0.6),
+    ("hit", "whoosh", 14.0, 0.4), ("hit", "bulk2", 14.3, 0.3), ("hit", "bulk1", 15.0, 0.45, 0.0, 1.15), ("hit", "click", 15.5, 0.4),
+]
+
+# Idea 3 «Намёк»
+HINT = [
+    ("hit", "bulk3", 0.02, 0.33, -0.2), ("hit", "bulk2", 0.27, 0.33, 0.2, 1.12), ("hit", "bulk3", 0.5, 0.33, 0.0, 1.25),
+    ("hit", "whoosh", 2.2, 0.4), ("hit", "bulk2", 3.0, 0.35, -0.3),
+    ("clip", "typing", 14.45, 0.5, 3.5, 0.35, 0.2), ("hit", "click", 4.0, 0.3, 0.3), ("hit", "bulk3", 4.02, 0.32, 0.3),
+    ("hit", "click", 4.33, 0.25, 0.0, 0.8), ("hit", "bulk2", 5.0, 0.35, -0.3, 1.1),
+    ("clip", "typing", 7.7, 0.5, 5.5, 0.35, 0.2), ("hit", "click", 6.0, 0.3, 0.3), ("hit", "bulk1", 6.05, 0.45, 0.2),
+    ("hit", "bulk5", 7.0, 0.35, 0.2, 1.3), ("hit", "bulk3", 7.5, 0.32, -0.3, 1.2),
+    ("hit", "whoosh_3d", 9.95, 0.5), ("hit", "riser", 10.0, 0.35), ("hit", "cut", 10.0, 0.6),
+    ("hit", "whoosh", 14.0, 0.4), ("hit", "whoosh_elec", 15.0, 0.5, 0.3), ("hit", "click", 16.0, 0.4),
+]
+
+for name, ev in (("senses", SENSES), ("serum", SERUM), ("hint", HINT)):
+    write(os.path.join(OUT, f"{name}_sfx.wav"), track(ev))
+print("ok")
