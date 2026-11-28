@@ -1,23 +1,26 @@
 """Music beds from the user's own tracks (Google Drive), conformed to the 120 BPM edit grid.
 Each track is time-stretched to exactly 120 BPM (pitch preserved), then an excerpt is chosen so that
 its biggest energy lift lands on the video's key moment (the certificate reveal), with beats on the grid.
-Source tracks live in audio/tracks/ (not committed — downloaded from the user's Drive music folder)."""
+Source tracks live in audio/tracks/ (not committed; Mixkit free-license MP3s)."""
 import os
 import subprocess
 import numpy as np
 import librosa
+import pyloudnorm
 from scipy.io import wavfile
 
 HERE = os.path.dirname(__file__)
 OUT = os.path.join(HERE, "..", "public", "audio")
 SR = 44100
 LEN = 19.0
+TARGET_LUFS = -16.0
 
 VIDEOS = {
     # name: (track file, source bpm, key moment in video seconds, allow a quiet break in the excerpt)
-    "senses": ("echo_sax", 117.5, 13.5, True),   # its natural break sits right before the reveal
-    "serum": ("ethereal", 123.0, 11.0, True),
-    "hint": ("as_time_flies", 117.5, 10.0, False),  # track loops with a silent gap: keep it out
+    # Mixkit free-license tracks (assets.mixkit.co/music/<id>/<id>.mp3)
+    "senses": ("mixkit_130", 123.0, 13.5, True),   # Tech House Vibes — Alejandro Magaña
+    "serum": ("mixkit_132", 123.0, 11.0, True),    # hazy, hypnotic electronica — Alejandro Magaña
+    "hint": ("mixkit_163", 117.5, 10.0, True),     # relaxed R&B groove
 }
 
 
@@ -60,5 +63,8 @@ for name, (track, bpm, key, allow_break) in VIDEOS.items():
     fi, fo = int(0.03 * SR), int(1.2 * SR)
     seg[:, :fi] *= np.linspace(0, 1, fi)
     seg[:, -fo:] *= np.linspace(1, 0, fo) ** 1.5
+    lufs = pyloudnorm.Meter(SR).integrated_loudness(seg.T)
+    seg *= 10 ** ((TARGET_LUFS - lufs) / 20)  # beds sit at -16 LUFS so the pack SFX read clearly on top
+    seg = np.clip(seg, -0.99, 0.99)
     wavfile.write(os.path.join(OUT, f"{name}_music.wav"), SR, (seg.T * 32767).astype(np.int16))
     print(f"{name:7s} {track:14s} offset={o:6.2f}s lift={lift:+.1f}dB at video {key}s")
