@@ -2,6 +2,7 @@ import { Composition, Folder } from "remotion";
 import { SCENES, SensesGift, TOTAL } from "./SensesGift";
 import { SERUM_SCENES, SERUM_TOTAL, SerumGift } from "./serum/SerumGift";
 import { HINT_SCENES, HINT_TOTAL, HintGift } from "./hint/HintGift";
+import { FLIGHT_SCENES, FLIGHT_TOTAL, FlightGift } from "./flight/FlightGift";
 
 const W = 1080;
 const H = 1920;
@@ -23,6 +24,12 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="HintGift" component={HintGift} width={W} height={H} fps={30} durationInFrames={HINT_TOTAL} />
     <Folder name="Hint-Scenes">
       {HINT_SCENES.map((s) => (
+        <Composition key={s.name} id={s.name} component={s.component} width={W} height={H} fps={30} durationInFrames={s.durationInFrames} />
+      ))}
+    </Folder>
+    <Composition id="FlightGift" component={FlightGift} width={W} height={H} fps={30} durationInFrames={FLIGHT_TOTAL} />
+    <Folder name="Flight-Scenes">
+      {FLIGHT_SCENES.map((s) => (
         <Composition key={s.name} id={s.name} component={s.component} width={W} height={H} fps={30} durationInFrames={s.durationInFrames} />
       ))}
     </Folder>

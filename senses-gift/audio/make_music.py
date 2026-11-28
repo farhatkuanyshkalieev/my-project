@@ -20,7 +20,8 @@ VIDEOS = {
     # Mixkit free-license tracks (assets.mixkit.co/music/<id>/<id>.mp3)
     "senses": ("mixkit_130", 123.0, 13.5, True, -16.0),   # Tech House Vibes — Alejandro Magaña
     "serum": ("mixkit_132", 123.0, 11.0, True, -16.0),    # hazy, hypnotic electronica — Alejandro Magaña
-    "hint": ("mixkit_163", 117.5, 10.0, True, -19.0),     # placeholder, see audition
+    "hint": ("mixkit_818", 120.18, 10.0, True, -19.0),    # soft half-time groove (audition variant D)
+    "flight": ("mixkit_1083", 123.0, 13.0, True, -17.0),  # upbeat travel groove
 }
 
 

@@ -56,6 +56,24 @@ HINT = [
     ("hit", "whoosh", 14.0, 0.4), ("hit", "whoosh_elec", 15.0, 0.5, 0.3), ("hit", "click", 16.0, 0.4),
 ]
 
-for name, ev in (("senses", SENSES), ("serum", SERUM), ("hint", HINT)):
+# Idea 4 «Посадочный билет»
+FLIGHT = [
+    ("clip", "typing", 14.45, 0.6, 0.0, 0.3), ("hit", "bulk3", 0.6, 0.33), ("clip", "typing", 24.7, 0.6, 0.55, 0.3, 0.2),
+    ("hit", "bulk2", 1.2, 0.33, 0.0, 1.15),
+    ("hit", "whoosh", 2.0, 0.4),
+    ("clip", "typing", 7.7, 0.45, 2.5, 0.25, -0.3), ("hit", "bulk2", 2.95, 0.3, -0.3),
+    ("clip", "typing", 14.95, 0.45, 3.5, 0.25, 0.3), ("hit", "bulk3", 3.95, 0.3, 0.3, 1.1),
+    ("clip", "typing", 14.2, 0.45, 4.5, 0.25, -0.3), ("hit", "bulk2", 4.95, 0.3, -0.3, 1.2),
+    ("clip", "typing", 24.95, 0.45, 5.5, 0.25, 0.3), ("hit", "bulk3", 5.95, 0.3, 0.3, 0.9),
+    ("hit", "click", 6.17, 0.3, 0.0, 0.8),
+    ("hit", "whoosh", 7.0, 0.4), ("hit", "whoosh_elec", 7.2, 0.3),
+    ("hit", "bulk2", 8.0, 0.3, -0.3), ("hit", "bulk3", 8.5, 0.3, 0.3, 1.05), ("hit", "whoosh_elec", 9.2, 0.35, 0.2),
+    ("hit", "bulk2", 9.0, 0.3, -0.3, 1.1), ("hit", "bulk3", 9.5, 0.3, 0.3, 1.15), ("hit", "bulk2", 10.0, 0.3, -0.3, 1.2),
+    ("clip", "typing", 14.45, 0.5, 10.5, 0.3), ("hit", "cut", 11.5, 0.5),
+    ("hit", "whoosh_3d", 12.95, 0.5), ("hit", "riser", 13.0, 0.35), ("hit", "cut", 13.0, 0.6),
+    ("hit", "whoosh", 14.0, 0.4), ("hit", "whoosh_elec", 15.0, 0.5, 0.3), ("hit", "click", 15.5, 0.4),
+]
+
+for name, ev in (("senses", SENSES), ("serum", SERUM), ("hint", HINT), ("flight", FLIGHT)):
     write(os.path.join(OUT, f"{name}_sfx.wav"), track(ev))
 print("ok")
