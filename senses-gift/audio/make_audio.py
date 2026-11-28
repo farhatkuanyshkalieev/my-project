@@ -199,35 +199,65 @@ def rustle(d):
     env = np.minimum(tt / 0.3, 1) * np.minimum((d - tt) / 0.4, 1)
     return n * am * env * 0.07
 
-# hook: question words pop, then the "5" slams on beat 3 (1.0 s)
-for i, t in enumerate((0.0, 0.27, 0.4)):
-    place(sfx, tap(880 + i * 140), t + 0.01)
-place(sfx, noise_sweep(0.3, 2000, 200, "rise"), 0.7, 0.25)
-place(sfx, thump(), 1.0, 1.0)
-place(sfx, kick(), 1.0, 0.9)
-# whooshes on every transition
-for t in (2.0, 4.5, 7.0, 9.5, 16.0):
-    place(sfx, noise_sweep(0.4, 500, 6500, "swell"), t - 0.12, 0.22, pan=-0.3)
-place(sfx, rustle(2.5), 2.0)                      # satin ribbon
-place(sfx, drop(), 5.0)                           # touch
-place(sfx, noise_sweep(0.7, 300, 5000, "swell"), 7.0, 0.2)  # bloom
-for i, m in enumerate((93, 97, 100)):
-    place(sfx, bell(m, 0.5, 1.2), 7.3 + i * 0.07, 1.0, pan=(i - 1) * 0.5)
-place(sfx, tap(420, 0.8), 9.7)                    # eye opens
-for t in (9.9, 10.4, 10.83):                      # glances
-    place(sfx, tap(1600, 0.35), t)
-for t in (11.1, 11.23):                           # blink
-    place(sfx, tap(1300, 0.6), t)
-place(sfx, noise_sweep(0.8, 300, 8000, "rise"), 11.7, 0.35)  # dive into the pupil
-place(sfx, thump(), 12.5, 0.8)
-for i, t in enumerate((12.5, 12.7, 12.9, 13.1)):  # sense words land
-    place(sfx, tap(700 + i * 120, 0.8), t, 1.0, pan=(-0.5, 0.5, -0.3, 0.3)[i])
-for i, m in enumerate((86, 90, 93, 98)):          # certificate reveal
-    place(sfx, bell(m, 0.9, 3.0), 13.5 + i * 0.045, 1.0, pan=(i - 1.5) * 0.3)
-place(sfx, thump(), 13.5)
-place(sfx, pop(), 17.0)                           # CTA button
+# ---- user's SFX pack (Google Drive "Пак ЗВУКОВ", converted into audio/pack/) ----
+import os
+from scipy.signal import resample
 
-sfx = reverb(sfx, 0.3, make_ir(1.6, 4.0, 7000))
+PACK = os.path.join(os.path.dirname(__file__), "pack")
+_cache = {}
+
+def sample(name, pitch=1.0):
+    key = (name, pitch)
+    if key not in _cache:
+        sr, x = wavfile.read(os.path.join(PACK, name + ".wav"))
+        x = x.astype(float).mean(axis=1) / 32768
+        if pitch != 1.0:
+            x = resample(x, int(len(x) / pitch))
+        x = x / (np.abs(x).max() + 1e-9)  # every sample normalised, gain set per use
+        win = int(SR * 0.01)
+        env = np.sqrt(np.convolve(x ** 2, np.ones(win) / win, "same"))
+        _cache[key] = (x, env.argmax() / SR)
+    return _cache[key]
+
+def hit(name, t, gain, pan=0.0, pitch=1.0):
+    """Place a pack sample so that its loudest moment lands exactly on time t."""
+    x, peak = sample(name, pitch)
+    start = t - peak
+    if start < 0:
+        x = x[int(-start * SR):]
+        start = 0
+    place(sfx, x, start, gain, pan)
+
+# hook: question words pop, then the "5" slams on beat 3 (1.0 s)
+hit("bulk3", 0.02, 0.35, -0.2)
+hit("bulk2", 0.29, 0.35, 0.2, pitch=1.12)
+hit("bulk3", 0.42, 0.35, 0.0, pitch=1.25)
+hit("whoosh_3d", 0.98, 0.45)
+hit("cut", 1.0, 0.6)
+# transitions: iris reveals get the electronic whoosh, wipes get the regular one
+hit("whoosh_elec", 2.0, 0.45, -0.2)
+hit("whoosh", 4.5, 0.4, 0.3)
+hit("whoosh", 7.0, 0.4, -0.3, pitch=1.1)
+hit("whoosh_elec", 9.5, 0.45, 0.2)
+hit("whoosh", 16.0, 0.4, 0.0)
+place(sfx, rustle(2.5), 2.0, 0.6)                 # satin ribbon bed
+hit("bulk1", 5.0, 0.45)                           # touch: ripple
+for i, (t, nm) in enumerate(((7.25, "bulk4"), (7.4, "bulk5"), (7.55, "bulk4"))):  # petals pop open
+    hit(nm, t, 0.3, (i - 1) * 0.5, pitch=1.0 + i * 0.15)
+hit("bulk2", 9.7, 0.35, pitch=0.85)               # eye opens
+for t, pn in ((9.9, -0.5), (10.4, 0.5), (10.83, 0.0)):  # glances
+    hit("bulk5", t, 0.25, pn)
+hit("click", 11.12, 0.35)                         # blink
+hit("whoosh_3d", 12.45, 0.5)                      # dive into the pupil
+hit("riser", 13.48, 0.4)                          # tension before the reveal
+for i, t in enumerate((12.5, 12.7, 12.9, 13.1)):  # sense words land
+    hit("bulk3" if i % 2 else "bulk2", t, 0.32, (-0.5, 0.5, -0.3, 0.3)[i], pitch=1.0 + i * 0.1)
+hit("cut", 13.5, 0.6)                             # certificate reveal
+for i, m in enumerate((86, 90, 93, 98)):          # soft shimmer under the hit
+    place(sfx, bell(m, 0.5, 3.0), 13.5 + i * 0.045, 1.0, pan=(i - 1.5) * 0.3)
+hit("click", 17.0, 0.4)                           # CTA button
+
+sfx = reverb(sfx, 0.12, make_ir(1.2, 5.0, 7000))  # light room, the pack is already mixed
 
 def norm(x, peak_db):
     return x / np.abs(x).max() * 10 ** (peak_db / 20)
