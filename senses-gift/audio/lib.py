@@ -141,3 +141,21 @@ def norm(x, peak_db):
 
 def write(path, x):
     wavfile.write(path, SR, (x.T * 32767).astype(np.int16))
+
+
+def epiano(m, vel=1.0, d=1.6):
+    t = t_(d)
+    f = mtof(m)
+    mod = np.sin(2 * np.pi * f * t) * (2.2 * np.exp(-t * 7) + 0.35)
+    tine = np.sin(2 * np.pi * f * 14 * t) * 0.6 * np.exp(-t * 40)
+    return np.sin(2 * np.pi * f * t + mod + tine) * np.minimum(t / 0.004, 1) * np.exp(-t * 2.6) * vel * 0.16
+
+
+def clip(buf, name, src, dur, at, gain, pan=0.0, fade=0.04):
+    """Place a slice [src, src+dur] of a pack sample (with short fades) at time `at`."""
+    x, _ = sample(name)
+    s = x[int(src * SR) : int((src + dur) * SR)].copy()
+    n = int(fade * SR)
+    s[:n] *= np.linspace(0, 1, n)
+    s[-n:] *= np.linspace(1, 0, n)
+    place(buf, s, at, gain, pan)
