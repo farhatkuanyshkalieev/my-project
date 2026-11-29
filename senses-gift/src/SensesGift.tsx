@@ -1,5 +1,6 @@
 import { AbsoluteFill, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Audio } from "@remotion/media";
+import { Watermark } from "./components/Watermark";
 import { Grain } from "./components/Kit";
 import { HookScene } from "./scenes/HookScene";
 import { SoundScene } from "./scenes/SoundScene";
@@ -28,7 +29,7 @@ const kickBump = (f: number) => {
   return drums ? 1 + 0.022 * Math.exp(-(f % 30) / 4) : 1;
 };
 
-export const SensesGift: React.FC = () => {
+export const SensesGift: React.FC<{ watermark?: boolean }> = ({ watermark = true }) => {
   const frame = useCurrentFrame();
   let from = 0;
   return (
@@ -47,6 +48,7 @@ export const SensesGift: React.FC = () => {
       })}
       </AbsoluteFill>
       <Grain />
+      {watermark && <Watermark />}
       <Audio src={staticFile("audio/senses_music.wav")} volume={1} />
       <Audio src={staticFile("audio/senses_sfx.wav")} volume={1} />
     </AbsoluteFill>

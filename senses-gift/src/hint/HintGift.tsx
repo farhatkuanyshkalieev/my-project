@@ -1,5 +1,6 @@
 import { AbsoluteFill, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Audio } from "@remotion/media";
+import { Watermark } from "../components/Watermark";
 import { Grain } from "../components/Kit";
 import { HintHookScene } from "./HookScene";
 import { ChatScene } from "./ChatScene";
@@ -21,7 +22,7 @@ const kickBump = (f: number) => {
   return drums ? 1 + 0.018 * Math.exp(-(f % 30) / 4) : 1;
 };
 
-export const HintGift: React.FC = () => {
+export const HintGift: React.FC<{ watermark?: boolean }> = ({ watermark = true }) => {
   const frame = useCurrentFrame();
   let from = 0;
   return (
@@ -40,6 +41,7 @@ export const HintGift: React.FC = () => {
         })}
       </AbsoluteFill>
       <Grain />
+      {watermark && <Watermark />}
       <Audio src={staticFile("audio/hint_music.wav")} />
       <Audio src={staticFile("audio/hint_sfx.wav")} />
     </AbsoluteFill>

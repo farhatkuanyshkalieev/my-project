@@ -9,7 +9,7 @@ const H = 1920;
 
 export const RemotionRoot: React.FC = () => (
   <>
-    <Composition id="SensesGift" component={SensesGift} width={W} height={H} fps={30} durationInFrames={TOTAL} />
+    <Composition id="SensesGift" component={SensesGift} width={W} height={H} fps={30} durationInFrames={TOTAL} defaultProps={{ watermark: true }} />
     <Folder name="Scenes">
       {SCENES.map((s) => (
         <Composition key={s.name} id={s.name} component={s.component} width={W} height={H} fps={30} durationInFrames={s.durationInFrames} />
@@ -21,7 +21,7 @@ export const RemotionRoot: React.FC = () => (
         <Composition key={s.name} id={s.name} component={s.component} width={W} height={H} fps={30} durationInFrames={s.durationInFrames} />
       ))}
     </Folder>
-    <Composition id="HintGift" component={HintGift} width={W} height={H} fps={30} durationInFrames={HINT_TOTAL} />
+    <Composition id="HintGift" component={HintGift} width={W} height={H} fps={30} durationInFrames={HINT_TOTAL} defaultProps={{ watermark: true }} />
     <Folder name="Hint-Scenes">
       {HINT_SCENES.map((s) => (
         <Composition key={s.name} id={s.name} component={s.component} width={W} height={H} fps={30} durationInFrames={s.durationInFrames} />
