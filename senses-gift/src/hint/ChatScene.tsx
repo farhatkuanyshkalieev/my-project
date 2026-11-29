@@ -1,6 +1,7 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { Certificate } from "../components/Certificate";
-import { Marquee, PopWord, SceneFrame, fitSize } from "../components/Kit";
+import { Marquee, SceneFrame } from "../components/Kit";
+import { IgWord, igFit } from "./IgText";
 import { colors, easeBack, easeInOut, easeOut, fonts, ip, tones } from "../theme";
 import { Heart } from "./Heart";
 
@@ -48,7 +49,7 @@ export const ChatScene: React.FC = () => {
       {echo && (
         <div key={echo[1]} style={{ position: "absolute", left: 90, top: 235, opacity: 1 - lift }}>
           <div style={{ position: "relative", display: "inline-block" }}>
-            <PopWord text={echo[1]} at={echo[0]} size={fitSize(echo[1], 150)} color={echo[2]} stagger={0.8} />
+            <IgWord text={echo[1]} at={echo[0]} size={igFit(echo[1], 150)} color={echo[2]} />
             {echo[1] === "НИЧЕГО" && (
               <div style={{ position: "absolute", left: -10, top: "48%", height: 16, width: `${strike + 3}%`, background: colors.coral, borderRadius: 8, rotate: "-4deg" }} />
             )}
@@ -77,12 +78,12 @@ export const ChatScene: React.FC = () => {
             <div style={{ position: "absolute", top: 18, left: "50%", translate: "-50% 0", width: 150, height: 36, borderRadius: 18, background: colors.ink }} />
             {/* header */}
             <div style={{ display: "flex", alignItems: "center", gap: 20, padding: "78px 36px 22px", borderBottom: "2px solid rgba(31,23,22,0.08)" }}>
-              <div style={{ width: 84, height: 84, borderRadius: 42, background: colors.coral, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: fonts.display, fontWeight: 700, fontSize: 36, color: colors.cream }}>Л</div>
+              <div style={{ width: 84, height: 84, borderRadius: 42, background: colors.coral, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: fonts.ig, fontWeight: 800, fontSize: 36, color: colors.cream }}>Л</div>
               <div>
-                <div style={{ fontFamily: fonts.display, fontWeight: 700, fontSize: 32, color: colors.ink, display: "flex", alignItems: "center", gap: 10 }}>
+                <div style={{ fontFamily: fonts.ig, fontWeight: 700, fontSize: 32, color: colors.ink, display: "flex", alignItems: "center", gap: 10 }}>
                   Любимый <Heart size={30} color={colors.coral} />
                 </div>
-                <div style={{ fontFamily: himTyping ? fonts.serif : fonts.sans, fontStyle: himTyping ? "italic" : "normal", fontSize: 26, color: himTyping ? colors.coralDeep : "#8A7A70" }}>
+                <div style={{ fontFamily: fonts.ig, fontStyle: "normal", fontSize: 26, color: himTyping ? colors.coralDeep : "#8A7A70" }}>
                   {himTyping ? "печатает…" : "в сети"}
                 </div>
               </div>
@@ -104,7 +105,7 @@ export const ChatScene: React.FC = () => {
                         [m.me ? "borderBottomRightRadius" : "borderBottomLeftRadius"]: 8,
                         background: m.me ? colors.wine : "#fff",
                         color: m.me ? colors.cream : colors.ink,
-                        fontFamily: fonts.sans,
+                        fontFamily: fonts.ig,
                         fontWeight: 500,
                         fontSize: 34,
                         lineHeight: 1.3,
@@ -132,7 +133,7 @@ export const ChatScene: React.FC = () => {
             </div>
             {/* input bar */}
             <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 22px 40px" }}>
-              <div style={{ flex: 1, height: 76, borderRadius: 38, background: "#EFE5D8", display: "flex", alignItems: "center", padding: "0 28px", fontFamily: fonts.sans, fontSize: 30, color: meTyping ? colors.ink : "#9C8C80", whiteSpace: "nowrap", overflow: "hidden" }}>
+              <div style={{ flex: 1, height: 76, borderRadius: 38, background: "#EFE5D8", display: "flex", alignItems: "center", padding: "0 28px", fontFamily: fonts.ig, fontSize: 30, color: meTyping ? colors.ink : "#9C8C80", whiteSpace: "nowrap", overflow: "hidden" }}>
                 {meTyping ? meTyping[2].slice(0, Math.ceil(ip(f, [meTyping[0], meTyping[1] - 2], [0, meTyping[2].length], (t) => t))) + (f % 10 < 5 ? "|" : " ") : "Сообщение"}
               </div>
               <div style={{ width: 76, height: 76, borderRadius: 38, background: colors.wine, display: "flex", alignItems: "center", justifyContent: "center", scale: String(TYPING_ME.some(([, b]) => f >= b && f < b + 4) ? 0.85 : 1) }}>

@@ -1,5 +1,6 @@
 import { useCurrentFrame } from "remotion";
-import { Caption, Marquee, PopWord, SceneFrame } from "../components/Kit";
+import { Caption, Marquee, SceneFrame } from "../components/Kit";
+import { IgWord } from "./IgText";
 import { colors, easeBack, easeInOut, easeOut, fonts, ip, tones } from "../theme";
 
 // The share mechanic: big "ПЕРЕШЛИ", word-by-word line, a paper plane loops across leaving a dashed trail.
@@ -28,10 +29,10 @@ export const ShareScene: React.FC = () => {
     <SceneFrame bg={colors.powder} enter="up">
       <Marquee text="ПЕРЕШЛИ" color={tones.onPowder} y={1560} size={200} />
       <div style={{ position: "absolute", left: 90, right: 90, top: 230 }}>
-        <PopWord text="ПЕРЕШЛИ" at={3} size={128} color={colors.wine} />
+        <IgWord text="ПЕРЕШЛИ" at={3} size={150} color={colors.wine} />
         <div style={{ height: 34 }} />
         <div style={{ fontSize: 40 }}>
-          <Caption text="это видео *тому,* кто ещё не знает, что тебе подарить" at={9} color={colors.ink} hiBg={colors.coral} hiFg={colors.cream} />
+          <Caption text="это видео *тому,* кто ещё не знает, что тебе подарить" at={9} color={colors.ink} hiBg={colors.coral} hiFg={colors.cream} font={fonts.ig} weight={500} size={46} />
         </div>
       </div>
       <svg width={1080} height={1920} style={{ position: "absolute" }}>
@@ -60,8 +61,8 @@ export const ShareScene: React.FC = () => {
           borderRadius: 999,
           background: colors.wine,
           color: colors.cream,
-          fontFamily: fonts.display,
-          fontSize: 38,
+          fontFamily: fonts.ig,
+          fontSize: 40,
           fontWeight: 700,
           scale: String(ip(f, [60, 68], [0, 1], easeBack) * (1 + 0.05 * bounce)),
           translate: `0px ${ip(f, [60, 68], [30, 0], easeOut)}px`,

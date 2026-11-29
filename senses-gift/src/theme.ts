@@ -30,6 +30,7 @@ export const fonts = {
   display: "'Montserrat', sans-serif",
   serif: "'Great Vibes', cursive", // script accents ("The", "wish list" in their posts)
   sans: "'Montserrat', sans-serif",
+  ig: "'Onest', sans-serif", // Instagram-Sans-like grotesk, used for the chat-story video
 };
 
 // SENSES Clinic palette (from their logo and feed). Key names kept from the first draft:

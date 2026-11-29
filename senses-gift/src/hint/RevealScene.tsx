@@ -1,6 +1,7 @@
 import { AbsoluteFill, random, useCurrentFrame } from "remotion";
 import { Certificate } from "../components/Certificate";
-import { Line, PopWord, SceneFrame } from "../components/Kit";
+import { Line, SceneFrame } from "../components/Kit";
+import { IgBox, IgWord } from "./IgText";
 import { colors, easeOut, fonts, ip } from "../theme";
 import { HEART } from "./Heart";
 
@@ -30,9 +31,9 @@ export const RevealScene: React.FC = () => {
         })}
       </svg>
       <div style={{ position: "absolute", left: 90, top: 210 }}>
-        <PopWord text="ЛУЧШИЙ" at={6} size={130} color={colors.cream} />
-        <div style={{ height: 10 }} />
-        <PopWord text="НАМЁК" at={12} size={130} color={colors.coral} />
+        <IgWord text="ЛУЧШИЙ" at={6} size={150} color={colors.cream} />
+        <div style={{ height: 14 }} />
+        <IgBox text="НАМЁК" at={12} size={150} bg={colors.coral} color={colors.cream} />
       </div>
       <AbsoluteFill style={{ perspective: 1600, translate: `${shake}px 0px` }}>
         <div style={{ position: "absolute", left: 110, top: 750, rotate: `y ${Math.sin(f * 0.05) * 6}deg`, translate: `0px ${Math.sin(f * 0.07) * 10}px` }}>

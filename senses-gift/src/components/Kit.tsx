@@ -152,10 +152,10 @@ export const Progress: React.FC<{ index: number; color: string; dur: number; sta
 };
 
 // Caption that appears word by word, Reels-subtitle style. *word* (or *two_words*) gets a highlight pill.
-export const Caption: React.FC<{ text: string; at: number; color: string; hiBg: string; hiFg: string }> = ({ text, at, color, hiBg, hiFg }) => {
+export const Caption: React.FC<{ text: string; at: number; color: string; hiBg: string; hiFg: string; font?: string; weight?: number; size?: number }> = ({ text, at, color, hiBg, hiFg, font = fonts.display, weight = 300, size = 40 }) => {
   const f = useCurrentFrame();
   return (
-    <div style={{ fontFamily: fonts.display, fontWeight: 300, fontSize: 40, lineHeight: 1.5, color, display: "flex", flexWrap: "wrap", columnGap: 14, rowGap: 4 }}>
+    <div style={{ fontFamily: font, fontWeight: weight, fontSize: size, lineHeight: 1.5, color, display: "flex", flexWrap: "wrap", columnGap: 14, rowGap: 4 }}>
       {text.split(" ").map((w, i) => {
         const hi = w.startsWith("*");
         const s = at + i * 2.5;

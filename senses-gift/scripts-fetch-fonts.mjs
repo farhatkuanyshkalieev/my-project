@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 const want = [
   ["Montserrat", "normal", ["200", "300", "400", "500", "600"]],
   ["GreatVibes", "normal", ["400"]],
+  ["Onest", "normal", ["400", "500", "700", "800"]],
 ];
 const out = [];
 for (const [mod, style, weights] of want) {
