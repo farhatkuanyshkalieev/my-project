@@ -1,4 +1,4 @@
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { colors, easeBack, easeInOut, easeOut, fonts, ip } from "../theme";
 
 // Masked line reveal: text slides up from behind an invisible edge.
@@ -63,7 +63,6 @@ export const SceneFrame: React.FC<{ bg: string; enter?: Enter; origin?: [number,
   children,
 }) => {
   const f = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
   const p = enter === "none" ? 1 : ip(f, [0, 9], [0, 1], easeInOut);
   const clip =
     enter === "up"
@@ -76,7 +75,7 @@ export const SceneFrame: React.FC<{ bg: string; enter?: Enter; origin?: [number,
             ? `circle(${p * 2300}px at ${origin[0]}px ${origin[1]}px)`
             : "none";
   const punch = enter === "none" ? 1 : ip(f, [0, 12], [1.12, 1], easeOut);
-  const drift = ip(f, [0, durationInFrames], [1, 1.05], (t) => t);
+  const drift = 1 + f * 0.0005; // slow push-in, independent of scene length
   return (
     <AbsoluteFill style={{ backgroundColor: bg, clipPath: clip, overflow: "hidden" }}>
       <AbsoluteFill style={{ scale: String(punch * drift) }}>{children}</AbsoluteFill>
@@ -113,21 +112,22 @@ export const Marquee: React.FC<{ text: string; color: string; y?: number; size?:
   );
 };
 
-// Stories-style progress: which of the 5 senses we're on.
-export const Progress: React.FC<{ index: number; color: string }> = ({ index, color }) => {
+// Stories-style progress: which of the 5 senses we're on. The current segment fills over
+// [start, start + dur] of the scene's own timeline (pass the scene length — useVideoConfig()
+// inside a Sequence reports the whole video's length, which made the bar look frozen).
+export const Progress: React.FC<{ index: number; color: string; dur: number; start?: number }> = ({ index, color, dur, start = 0 }) => {
   const f = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
   return (
     <div style={{ position: "absolute", top: 140, left: 90, right: 90, display: "flex", gap: 12 }}>
       {[0, 1, 2, 3, 4].map((i) => (
-        <div key={i} style={{ flex: 1, height: 7, borderRadius: 4, background: color, opacity: 0.25, position: "relative" }}>
+        <div key={i} style={{ flex: 1, height: 10, borderRadius: 5, background: `${color}40`, position: "relative", overflow: "hidden" }}>
           <div
             style={{
               position: "absolute",
               inset: 0,
-              borderRadius: 4,
+              borderRadius: 5,
               background: color,
-              width: `${i < index ? 100 : i === index ? ip(f, [0, durationInFrames], [0, 100], (t) => t) : 0}%`,
+              width: `${i < index ? 100 : i === index ? ip(f, [start, start + dur], [0, 100], (t) => t) : 0}%`,
             }}
           />
         </div>

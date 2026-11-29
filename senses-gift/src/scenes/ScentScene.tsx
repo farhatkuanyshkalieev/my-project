@@ -55,7 +55,7 @@ export const ScentScene: React.FC = () => {
         </g>
       </svg>
       <SenseTitle label="чувство №3" word="АРОМАТ" caption="уход, который пахнет *как_отпуск*" fg={colors.cream} accent={colors.wine} hiFg={colors.cream} />
-      <Progress index={2} color={colors.cream} />
+      <Progress index={2} color={colors.cream} dur={75} />
     </SceneFrame>
   );
 };

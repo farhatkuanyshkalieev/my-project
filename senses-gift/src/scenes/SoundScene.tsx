@@ -49,7 +49,7 @@ export const SoundScene: React.FC = () => {
         <Ribbon f={f} amp={amp} cy={990} thick={52} phase={0} front={colors.wine} back={colors.wineDeep} />
       </svg>
       <SenseTitle label="чувство №1" word="ЗВУК" caption="шорох *ленты,* которую развязывают для тебя" fg={colors.wine} accent={colors.coralDeep} hiFg={colors.cream} />
-      <Progress index={0} color={colors.wine} />
+      <Progress index={0} color={colors.wine} dur={75} />
     </SceneFrame>
   );
 };

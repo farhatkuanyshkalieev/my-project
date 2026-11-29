@@ -45,7 +45,7 @@ export const CertificateScene: React.FC = () => {
       </AbsoluteFill>
       <SenseTitle label="чувство №5" word="ОЩУЩЕНИЕ" caption="все *пять* в одном подарке" fg={colors.cream} accent={colors.coral} hiFg={colors.cream} at={33} />
       <AbsoluteFill style={{ opacity: f >= 30 ? 1 : 0 }}>
-        <Progress index={4} color={colors.cream} />
+        <Progress index={4} color={colors.cream} start={30} dur={60} />
       </AbsoluteFill>
     </SceneFrame>
   );

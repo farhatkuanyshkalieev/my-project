@@ -39,7 +39,7 @@ export const TouchScene: React.FC = () => {
         <circle cx={cx} cy={cy} r={ip(f, [touch - 5, touch, touch + 16], [0, 30, 16])} fill={colors.cream} />
       </svg>
       <SenseTitle label="чувство №2" word="КАСАНИЕ" caption="кожа, которую *хочется* трогать" fg={colors.cream} accent={colors.coral} hiFg={colors.cream} />
-      <Progress index={1} color={colors.cream} />
+      <Progress index={1} color={colors.cream} dur={75} />
     </SceneFrame>
   );
 };

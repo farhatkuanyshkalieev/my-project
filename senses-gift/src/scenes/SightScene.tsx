@@ -30,7 +30,7 @@ export const SightScene: React.FC = () => {
       </AbsoluteFill>
       <AbsoluteFill style={{ opacity: ip(f, [62, 70], [1, 0]) }}>
         <SenseTitle label="чувство №4" word="ВЗГЛЯД" caption="тот самый взгляд *в_зеркало* утром" fg={colors.ink} accent={colors.coralDeep} hiFg={colors.cream} />
-        <Progress index={3} color={colors.ink} />
+        <Progress index={3} color={colors.ink} dur={66} />
       </AbsoluteFill>
       <svg width={1080} height={1920} style={{ position: "absolute" }}>
         <defs>
