@@ -1,7 +1,7 @@
 import { useCurrentFrame } from "remotion";
 import { Certificate } from "../components/Certificate";
 import { Line, Marquee, PopWord, SceneFrame } from "../components/Kit";
-import { colors, easeBack, easeOut, fonts, ip } from "../theme";
+import { colors, easeBack, easeOut, fonts, ip, tones } from "../theme";
 import { GooFilter, teardrop } from "./liquid";
 
 // A last drop lands on the card on the beat (frame 30), then the button pops (frame 45).
@@ -14,7 +14,7 @@ export const SerumCtaScene: React.FC = () => {
   const bounce = f >= 45 ? Math.exp(-((f - 45) % 30) / 6) : 0;
   return (
     <SceneFrame bg={colors.powder} enter="up">
-      <Marquee text="КАПЛЯ ЗАБОТЫ" color="#E8B8AC" y={1560} size={200} />
+      <Marquee text="КАПЛЯ ЗАБОТЫ" color={tones.onPowder} y={1560} size={200} />
       <div
         style={{
           position: "absolute",
@@ -68,7 +68,7 @@ export const SerumCtaScene: React.FC = () => {
             translate: `0px ${ip(f, [45, 53], [30, 0], easeOut)}px`,
           }}
         >
-          Заказать в Direct →
+          Заказать в WhatsApp →
         </div>
       </div>
     </SceneFrame>

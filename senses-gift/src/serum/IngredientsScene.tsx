@@ -30,7 +30,7 @@ export const IngredientsScene: React.FC = () => {
               cx={540 + 300 * Math.sin(f * (0.011 + i * 0.002) + i * 1.7)}
               cy={1000 + 620 * Math.sin(f * (0.008 + i * 0.0015) + i * 2.3)}
               r={130 + (i % 4) * 35}
-              fill={i % 3 === 0 ? colors.powder : colors.butter}
+              fill={i % 3 === 0 ? "#D6B48A" : "#B5885A"}
             />
           ))}
         </g>

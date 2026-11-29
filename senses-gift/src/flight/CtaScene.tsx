@@ -1,7 +1,7 @@
 import { useCurrentFrame } from "remotion";
 import { Certificate } from "../components/Certificate";
 import { Line, Marquee, PopWord, SceneFrame } from "../components/Kit";
-import { colors, easeBack, easeInOut, easeOut, fonts, ip } from "../theme";
+import { colors, easeBack, easeInOut, easeOut, fonts, ip, tones } from "../theme";
 import { Plane } from "./Flap";
 
 export const FlightCtaScene: React.FC = () => {
@@ -12,7 +12,7 @@ export const FlightCtaScene: React.FC = () => {
   const bounce = f >= 45 ? Math.exp(-((f - 45) % 30) / 6) : 0;
   return (
     <SceneFrame bg={colors.powder} enter="up">
-      <Marquee text="ВЫЛЕТ" color="#E8B8AC" y={1560} size={200} />
+      <Marquee text="ВЫЛЕТ" color={tones.onPowder} y={1560} size={200} />
       <div style={{ position: "absolute", left: 240, top: 300, rotate: `${-7 + Math.sin(f * 0.08) * 2}deg`, translate: `0px ${ip(f, [1, 12], [-800, 0], easeBack) + Math.sin(f * 0.09) * 8}px` }}>
         <Certificate width={600} />
       </div>
@@ -48,7 +48,7 @@ export const FlightCtaScene: React.FC = () => {
             translate: `0px ${ip(f, [45, 53], [30, 0], easeOut)}px`,
           }}
         >
-          Заказать в Direct →
+          Заказать в WhatsApp →
         </div>
       </div>
     </SceneFrame>

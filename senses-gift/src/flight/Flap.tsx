@@ -14,7 +14,7 @@ export const Flap: React.FC<{
   stagger?: number;
   gap?: number;
   hideEmpty?: boolean;
-}> = ({ text, at, size, color = colors.butter, tile = "#2A201E", stagger = 1.2, gap = 6, hideEmpty = false }) => {
+}> = ({ text, at, size, color = colors.butter, tile = "#3A281D", stagger = 1.2, gap = 6, hideEmpty = false }) => {
   const f = useCurrentFrame();
   const w = size * 0.82;
   const h = size * 1.28;

@@ -1,4 +1,4 @@
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { colors, easeBack, easeInOut, easeOut, fonts, ip } from "../theme";
 
 // Masked line reveal: text slides up from behind an invisible edge.
@@ -17,17 +17,18 @@ export const Line: React.FC<{ at: number; dur?: number; style?: React.CSSPropert
 };
 
 // Kinetic headline: every letter pops up with a little overshoot, staggered.
-export const PopWord: React.FC<{ text: string; at: number; size: number; color: string; stagger?: number; style?: React.CSSProperties }> = ({
+export const PopWord: React.FC<{ text: string; at: number; size: number; color: string; stagger?: number; weight?: number; style?: React.CSSProperties }> = ({
   text,
   at,
   size,
   color,
   stagger = 1.5,
+  weight = 300,
   style,
 }) => {
   const f = useCurrentFrame();
   return (
-    <div style={{ fontFamily: fonts.display, fontWeight: 900, fontSize: size, lineHeight: 0.95, color, whiteSpace: "nowrap", ...style }}>
+    <div style={{ fontFamily: fonts.display, fontWeight: weight, fontSize: size, lineHeight: 1, letterSpacing: "0.03em", color, whiteSpace: "nowrap", ...style }}>
       {text.split("").map((ch, i) => {
         const s = at + i * stagger;
         return (
@@ -38,7 +39,7 @@ export const PopWord: React.FC<{ text: string; at: number; size: number; color: 
               whiteSpace: "pre",
               scale: String(ip(f, [s, s + 9], [0, 1], easeBack)),
               translate: `0px ${ip(f, [s, s + 9], [45, 0], easeOut)}%`,
-              rotate: `${ip(f, [s, s + 9], [i % 2 ? 14 : -14, 0], easeOut)}deg`,
+              rotate: `${ip(f, [s, s + 9], [i % 2 ? 6 : -6, 0], easeOut)}deg`,
             }}
           >
             {ch}
@@ -49,17 +50,29 @@ export const PopWord: React.FC<{ text: string; at: number; size: number; color: 
   );
 };
 
-// Fit an Unbounded uppercase word into the 900px text column.
-export const fitSize = (word: string, max = 190) => Math.min(max, 900 / (word.length * 1.15));
+// Fit a Montserrat Light uppercase word into the 900px text column.
+export const fitSize = (word: string, max = 190) => Math.min(max, 900 / (word.length * 0.93));
+
+const isDark = (hex: string) => {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) < 140;
+};
+
+// The clinic's own wordmark (public/brand, cut from their logo file).
+export const Logo: React.FC<{ variant?: "cream" | "choc" | "gold"; width: number; style?: React.CSSProperties }> = ({ variant = "cream", width, style }) => (
+  <Img src={staticFile(`brand/logo-${variant}.png`)} style={{ width, height: width / 2.674, ...style }} />
+);
 
 type Enter = "none" | "up" | "right" | "left" | "circle";
 
 // Full-bleed colour field. Enters with a wipe/iris on the cut plus a punch-in zoom,
 // then drifts slowly so the frame is never static.
-export const SceneFrame: React.FC<{ bg: string; enter?: Enter; origin?: [number, number]; children: React.ReactNode }> = ({
+// Like every post in their feed, a small "SENSES CLINIC" mark sits at the top (cream on dark, chocolate on light).
+export const SceneFrame: React.FC<{ bg: string; enter?: Enter; origin?: [number, number]; mark?: boolean; children: React.ReactNode }> = ({
   bg,
   enter = "up",
   origin = [540, 960],
+  mark = true,
   children,
 }) => {
   const f = useCurrentFrame();
@@ -79,6 +92,7 @@ export const SceneFrame: React.FC<{ bg: string; enter?: Enter; origin?: [number,
   return (
     <AbsoluteFill style={{ backgroundColor: bg, clipPath: clip, overflow: "hidden" }}>
       <AbsoluteFill style={{ scale: String(punch * drift) }}>{children}</AbsoluteFill>
+      {mark && <Logo variant={isDark(bg) ? "cream" : "choc"} width={170} style={{ position: "absolute", top: 86, left: 455 }} />}
     </AbsoluteFill>
   );
 };
@@ -94,9 +108,10 @@ export const Marquee: React.FC<{ text: string; color: string; y?: number; size?:
         left: 0,
         whiteSpace: "nowrap",
         fontFamily: fonts.display,
-        fontWeight: 900,
+        fontWeight: 200,
         fontSize: size,
         lineHeight: 1,
+        letterSpacing: "0.04em",
         color,
         translate: `${dir > 0 ? -1400 + f * 9 : -f * 9}px 0px`,
       }}
@@ -118,7 +133,7 @@ export const Marquee: React.FC<{ text: string; color: string; y?: number; size?:
 export const Progress: React.FC<{ index: number; color: string; dur: number; start?: number }> = ({ index, color, dur, start = 0 }) => {
   const f = useCurrentFrame();
   return (
-    <div style={{ position: "absolute", top: 140, left: 90, right: 90, display: "flex", gap: 12 }}>
+    <div style={{ position: "absolute", top: 172, left: 90, right: 90, display: "flex", gap: 12 }}>
       {[0, 1, 2, 3, 4].map((i) => (
         <div key={i} style={{ flex: 1, height: 10, borderRadius: 5, background: `${color}40`, position: "relative", overflow: "hidden" }}>
           <div
@@ -140,7 +155,7 @@ export const Progress: React.FC<{ index: number; color: string; dur: number; sta
 export const Caption: React.FC<{ text: string; at: number; color: string; hiBg: string; hiFg: string }> = ({ text, at, color, hiBg, hiFg }) => {
   const f = useCurrentFrame();
   return (
-    <div style={{ fontFamily: fonts.display, fontWeight: 400, fontSize: 40, lineHeight: 1.5, color, display: "flex", flexWrap: "wrap", columnGap: 14, rowGap: 4 }}>
+    <div style={{ fontFamily: fonts.display, fontWeight: 300, fontSize: 40, lineHeight: 1.5, color, display: "flex", flexWrap: "wrap", columnGap: 14, rowGap: 4 }}>
       {text.split(" ").map((w, i) => {
         const hi = w.startsWith("*");
         const s = at + i * 2.5;
@@ -151,7 +166,7 @@ export const Caption: React.FC<{ text: string; at: number; color: string; hiBg: 
               display: "inline-block",
               opacity: f >= s ? 1 : 0,
               scale: String(ip(f, [s, s + 6], [0.6, 1], easeBack)),
-              ...(hi ? { background: hiBg, color: hiFg, padding: "0 16px", borderRadius: 12, fontWeight: 700 } : {}),
+              ...(hi ? { background: hiBg, color: hiFg, padding: "0 18px", borderRadius: 999, fontWeight: 500 } : {}),
             }}
           >
             {w.replace(/\*/g, "").replace(/_/g, " ")}
@@ -173,9 +188,9 @@ export const SenseTitle: React.FC<{
   at?: number;
 }> = ({ label, word, caption, fg, accent, hiFg, at = 3 }) => (
   <>
-    <div style={{ position: "absolute", left: 90, top: 210 }}>
+    <div style={{ position: "absolute", left: 90, top: 225 }}>
       <Line at={at}>
-        <div style={{ fontFamily: fonts.serif, fontStyle: "italic", fontSize: 54, color: accent }}>{label}</div>
+        <div style={{ fontFamily: fonts.serif, fontSize: 84, lineHeight: 1.1, color: accent }}>{label}</div>
       </Line>
       <div style={{ height: 10 }} />
       <PopWord text={word} at={at + 3} size={fitSize(word)} color={fg} />

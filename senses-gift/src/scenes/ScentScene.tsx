@@ -1,6 +1,6 @@
 import { useCurrentFrame } from "remotion";
 import { Marquee, Progress, SceneFrame, SenseTitle } from "../components/Kit";
-import { colors, easeBack, ip } from "../theme";
+import { colors, easeBack, ip, tones } from "../theme";
 
 // A flat paper-cut peony blooms layer by layer; three scent ribbons curl up out of it.
 const petal = (len: number) =>
@@ -18,7 +18,7 @@ export const ScentScene: React.FC = () => {
   const cy = 1060;
   return (
     <SceneFrame bg={colors.coral} enter="up">
-      <Marquee text="АРОМАТ" color="#CF5A40" y={700} />
+      <Marquee text="АРОМАТ" color={tones.onCoral} y={700} />
       <svg width={1080} height={1920} style={{ position: "absolute" }}>
         {[0, 1, 2].map((k) => {
           const x0 = cx + (k - 1) * 110;

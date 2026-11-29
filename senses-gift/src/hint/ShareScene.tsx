@@ -1,6 +1,6 @@
 import { useCurrentFrame } from "remotion";
 import { Caption, Marquee, PopWord, SceneFrame } from "../components/Kit";
-import { colors, easeBack, easeInOut, easeOut, fonts, ip } from "../theme";
+import { colors, easeBack, easeInOut, easeOut, fonts, ip, tones } from "../theme";
 
 // The share mechanic: big "ПЕРЕШЛИ", word-by-word line, a paper plane loops across leaving a dashed trail.
 const SEGS: [number, number][][] = [
@@ -26,7 +26,7 @@ export const ShareScene: React.FC = () => {
   const bounce = f >= 60 ? Math.exp(-((f - 60) % 30) / 6) : 0;
   return (
     <SceneFrame bg={colors.powder} enter="up">
-      <Marquee text="ПЕРЕШЛИ" color="#E8B8AC" y={1560} size={200} />
+      <Marquee text="ПЕРЕШЛИ" color={tones.onPowder} y={1560} size={200} />
       <div style={{ position: "absolute", left: 90, right: 90, top: 230 }}>
         <PopWord text="ПЕРЕШЛИ" at={3} size={128} color={colors.wine} />
         <div style={{ height: 34 }} />
@@ -68,7 +68,7 @@ export const ShareScene: React.FC = () => {
           transformOrigin: "left center",
         }}
       >
-        Заказать в Direct →
+        Заказать в WhatsApp →
       </div>
     </SceneFrame>
   );

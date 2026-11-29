@@ -1,14 +1,14 @@
 import { useCurrentFrame } from "remotion";
 import { Certificate } from "../components/Certificate";
 import { Line, Marquee, PopWord, SceneFrame } from "../components/Kit";
-import { colors, easeBack, fonts, ip } from "../theme";
+import { colors, easeBack, fonts, ip, tones } from "../theme";
 
 export const CtaScene: React.FC = () => {
   const f = useCurrentFrame();
   const bounce = f >= 30 ? Math.exp(-((f - 30) % 30) / 6) : 0;
   return (
     <SceneFrame bg={colors.powder} enter="up">
-      <Marquee text="ПОДАРОК" color="#E8B8AC" y={1560} size={200} />
+      <Marquee text="ПОДАРОК" color={tones.onPowder} y={1560} size={200} />
       <div
         style={{
           position: "absolute",
@@ -43,7 +43,7 @@ export const CtaScene: React.FC = () => {
             scale: String(ip(f, [30, 38], [0, 1], easeBack) * (1 + 0.05 * bounce)),
           }}
         >
-          Заказать в Direct →
+          Заказать в WhatsApp →
         </div>
       </div>
     </SceneFrame>

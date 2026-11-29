@@ -1,6 +1,6 @@
 import { useCurrentFrame } from "remotion";
 import { Marquee, Progress, SceneFrame, SenseTitle } from "../components/Kit";
-import { colors, ip } from "../theme";
+import { colors, ip, tones } from "../theme";
 
 // A flat satin ribbon that twists like a sound wave. Front and back of the ribbon
 // get different colours, so every twist reads as a real fold. It pulses on the kick (every 30 frames).
@@ -43,7 +43,7 @@ export const SoundScene: React.FC = () => {
   const amp = ip(f, [0, 12], [0, 160]) + 55 * pulse * ip(f, [0, 6], [0, 1]);
   return (
     <SceneFrame bg={colors.powder} enter="circle">
-      <Marquee text="ЗВУК" color="#E8B8AC" y={700} />
+      <Marquee text="ЗВУК" color={tones.onPowder} y={700} />
       <svg width={1080} height={1920} style={{ position: "absolute" }}>
         <Ribbon f={f} amp={amp * 0.8} cy={1010} thick={30} phase={2.4} front={colors.coral} back={colors.coralDeep} />
         <Ribbon f={f} amp={amp} cy={990} thick={52} phase={0} front={colors.wine} back={colors.wineDeep} />

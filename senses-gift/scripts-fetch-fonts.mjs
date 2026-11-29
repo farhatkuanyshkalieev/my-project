@@ -2,9 +2,8 @@
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 const want = [
-  ["Unbounded", "normal", ["400", "700", "900"]],
-  ["PlayfairDisplay", "italic", ["400", "600"]],
-  ["Manrope", "normal", ["400", "500", "600"]],
+  ["Montserrat", "normal", ["200", "300", "400", "500", "600"]],
+  ["GreatVibes", "normal", ["400"]],
 ];
 const out = [];
 for (const [mod, style, weights] of want) {

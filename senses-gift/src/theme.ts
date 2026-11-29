@@ -4,6 +4,8 @@ import manifest from "./fontManifest.json";
 
 // Fonts are bundled locally in public/fonts (see scripts-fetch-fonts.mjs).
 if (typeof document !== "undefined") {
+  // The script face has no italic: never let the browser fake one (or fake bold).
+  document.documentElement.style.setProperty("font-synthesis", "none");
   const handle = delayRender("Loading local fonts");
   Promise.all(
     manifest.map((m) => {
@@ -23,22 +25,32 @@ if (typeof document !== "undefined") {
     });
 }
 
+// SENSES Clinic Instagram style: thin wide grotesk in caps + calligraphic script accents.
 export const fonts = {
-  display: "'Unbounded', sans-serif",
-  serif: "'Playfair Display', serif",
-  sans: "'Manrope', sans-serif",
+  display: "'Montserrat', sans-serif",
+  serif: "'Great Vibes', cursive", // script accents ("The", "wish list" in their posts)
+  sans: "'Montserrat', sans-serif",
 };
 
-// Placeholder palette — swap for the clinic's brand colors.
+// SENSES Clinic palette (from their logo and feed). Key names kept from the first draft:
+// wine = logo chocolate, coral = caramel-gold accent, powder = sand, ink = espresso.
 export const colors = {
-  cream: "#F3ECE2",
-  powder: "#EFC9BF",
-  coral: "#D7654A",
-  coralDeep: "#A8432F",
-  wine: "#5A1A29",
-  wineDeep: "#3A0E19",
-  ink: "#1F1716",
-  butter: "#F2D58A",
+  cream: "#FFF8EC",
+  powder: "#E9DCCB",
+  coral: "#C49A6C",
+  coralDeep: "#8E6844",
+  wine: "#503421",
+  wineDeep: "#35221A",
+  ink: "#2A1C14",
+  butter: "#E8CFA2",
+};
+
+// Tonal versions for the giant background marquees.
+export const tones = {
+  onPowder: "#DFCFBB",
+  onWine: "#5C3D29",
+  onCoral: "#BA8F61",
+  onCream: "#F2E8D9",
 };
 
 export const easeOut = Easing.bezier(0.16, 1, 0.3, 1);

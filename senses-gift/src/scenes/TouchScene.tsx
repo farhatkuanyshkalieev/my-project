@@ -1,6 +1,6 @@
 import { useCurrentFrame } from "remotion";
 import { Marquee, Progress, SceneFrame, SenseTitle } from "../components/Kit";
-import { colors, ip } from "../theme";
+import { colors, ip, tones } from "../theme";
 
 // Silk folds (flowing lines) that dip and ripple outward from one touch, landing on the beat (frame 30).
 export const TouchScene: React.FC = () => {
@@ -25,7 +25,7 @@ export const TouchScene: React.FC = () => {
   });
   return (
     <SceneFrame bg={colors.wine} enter="right">
-      <Marquee text="КАСАНИЕ" color="#64202F" y={700} />
+      <Marquee text="КАСАНИЕ" color={tones.onWine} y={700} />
       <svg width={1080} height={1920} style={{ position: "absolute" }}>
         {paths.map((d, i) => (
           <path key={i} d={d} fill="none" stroke={i % 4 === 0 ? colors.coral : colors.powder}

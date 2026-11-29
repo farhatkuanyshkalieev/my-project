@@ -13,7 +13,7 @@ export const GooFilter: React.FC<{ id: string; blur?: number }> = ({ id, blur = 
 export const SerumGradient: React.FC<{ id: string }> = ({ id }) => (
   <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={100} y1={300} x2={980} y2={1700}>
     <stop offset="0" stopColor={colors.butter} />
-    <stop offset="0.55" stopColor="#F0A267" />
+    <stop offset="0.55" stopColor="#D8B386" />
     <stop offset="1" stopColor={colors.coral} />
   </linearGradient>
 );

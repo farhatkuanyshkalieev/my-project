@@ -1,7 +1,7 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { Certificate } from "../components/Certificate";
 import { Marquee, PopWord, SceneFrame, fitSize } from "../components/Kit";
-import { colors, easeBack, easeInOut, easeOut, fonts, ip } from "../theme";
+import { colors, easeBack, easeInOut, easeOut, fonts, ip, tones } from "../theme";
 import { Heart } from "./Heart";
 
 // A (generic, unbranded) messenger on a floating phone. Every message lands on a beat.
@@ -43,10 +43,10 @@ export const ChatScene: React.FC = () => {
   const strike = ip(f, [70, 78], [0, 100], easeOut);
   return (
     <SceneFrame bg={colors.powder} enter="up">
-      <Marquee text="НАМЁК" color="#E8B8AC" y={760} size={300} />
+      <Marquee text="НАМЁК" color={tones.onPowder} y={760} size={300} />
       {/* giant echo of the latest message */}
       {echo && (
-        <div key={echo[1]} style={{ position: "absolute", left: 90, top: 200, opacity: 1 - lift }}>
+        <div key={echo[1]} style={{ position: "absolute", left: 90, top: 235, opacity: 1 - lift }}>
           <div style={{ position: "relative", display: "inline-block" }}>
             <PopWord text={echo[1]} at={echo[0]} size={fitSize(echo[1], 150)} color={echo[2]} stagger={0.8} />
             {echo[1] === "НИЧЕГО" && (
@@ -132,7 +132,7 @@ export const ChatScene: React.FC = () => {
             </div>
             {/* input bar */}
             <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 22px 40px" }}>
-              <div style={{ flex: 1, height: 76, borderRadius: 38, background: "#E9DFD2", display: "flex", alignItems: "center", padding: "0 28px", fontFamily: fonts.sans, fontSize: 30, color: meTyping ? colors.ink : "#9C8C80", whiteSpace: "nowrap", overflow: "hidden" }}>
+              <div style={{ flex: 1, height: 76, borderRadius: 38, background: "#EFE5D8", display: "flex", alignItems: "center", padding: "0 28px", fontFamily: fonts.sans, fontSize: 30, color: meTyping ? colors.ink : "#9C8C80", whiteSpace: "nowrap", overflow: "hidden" }}>
                 {meTyping ? meTyping[2].slice(0, Math.ceil(ip(f, [meTyping[0], meTyping[1] - 2], [0, meTyping[2].length], (t) => t))) + (f % 10 < 5 ? "|" : " ") : "Сообщение"}
               </div>
               <div style={{ width: 76, height: 76, borderRadius: 38, background: colors.wine, display: "flex", alignItems: "center", justifyContent: "center", scale: String(TYPING_ME.some(([, b]) => f >= b && f < b + 4) ? 0.85 : 1) }}>

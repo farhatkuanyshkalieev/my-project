@@ -1,6 +1,6 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { Marquee, Progress, SceneFrame, SenseTitle } from "../components/Kit";
-import { colors, easeInExpo, easeInOut, ip } from "../theme";
+import { colors, easeInExpo, easeInOut, ip, tones } from "../theme";
 
 // A graphic eye opens, glances left/right on the beats, blinks, then the camera dives into the
 // pupil. The pupil is wine-coloured, so the next scene (wine field) continues seamlessly.
@@ -26,7 +26,7 @@ export const SightScene: React.FC = () => {
   return (
     <SceneFrame bg={colors.cream} enter="circle" origin={[540, 1060]}>
       <AbsoluteFill style={{ opacity: ip(f, [62, 70], [1, 0]) }}>
-        <Marquee text="ВЗГЛЯД" color="#EDE2D3" y={700} />
+        <Marquee text="ВЗГЛЯД" color={tones.onCream} y={700} />
       </AbsoluteFill>
       <AbsoluteFill style={{ opacity: ip(f, [62, 70], [1, 0]) }}>
         <SenseTitle label="чувство №4" word="ВЗГЛЯД" caption="тот самый взгляд *в_зеркало* утром" fg={colors.ink} accent={colors.coralDeep} hiFg={colors.cream} />
