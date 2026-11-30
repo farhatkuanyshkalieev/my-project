@@ -168,9 +168,9 @@ export const TopTitle: React.FC<{ l1: string; l2: string; at: number; out?: numb
 const WishLine: React.FC<{ at: number; fade?: [number, number] }> = ({ at, fade }) => {
   const f = useCurrentFrame();
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1150, display: "flex", flexDirection: "column", alignItems: "center", gap: 14, opacity: fade ? ip(f, fade, [1, 0], easeInOut) : 1 }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1142, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, opacity: fade ? ip(f, fade, [1, 0], easeInOut) : 1 }}>
       <Caps text="ПОДАРИ ТО," at={at} size={30} />
-      <TrackIn text="ЧТО ХОЧЕТСЯ КАЖДОЙ" at={at + 12} size={56} />
+      <TrackIn text="ЧТО ХОЧЕТСЯ КАЖДОЙ" at={at + 12} size={50} />
     </div>
   );
 };
@@ -318,10 +318,10 @@ export const WordsScene: React.FC = () => {
 // Tags fall, the string snaps taut, they bounce and swing with damping. Sized so that every tag,
 // including the gold «для себя», hangs inside the safe area.
 const TAG_LAYOUT: { word: string; x: number; len: number; gold?: boolean }[] = [
-  { word: "мамы", x: 178, len: 210 },
-  { word: "любимой", x: 410, len: 330 },
-  { word: "подруги", x: 645, len: 190 },
-  { word: "себя", x: 884, len: 350, gold: true },
+  { word: "мамы", x: 200, len: 210 },
+  { word: "любимой", x: 420, len: 330 },
+  { word: "подруги", x: 640, len: 190 },
+  { word: "себя", x: 862, len: 350, gold: true },
 ];
 const tagScript = (word: string, W: number, max: number) =>
   Math.min(max, (W - 40) / (measureText({ text: word, fontSize: 100, fontFamily: fonts.serif, fontWeight: "400" }).width / 100));
@@ -354,8 +354,8 @@ export const TagsStage: React.FC<{ lands: number[]; pull: number; captionAt: num
         const bounce = tt >= 0 ? 14 * Math.exp(-tt / 7) * Math.sin(tt * 0.55) : 0;
         const len = t.len + fall + bounce;
         const ang = sway(tt, i % 2 ? 4 : -4, 0.22, 24);
-        const W = t.gold ? 250 : 210;
-        const H = t.gold ? 330 : 290;
+        const W = t.gold ? 236 : 210;
+        const H = t.gold ? 316 : 290;
         const slack = Math.max(0, -fall);
         return (
           <div key={t.word} style={{ position: "absolute", left: t.x, top: ay, width: 0, height: 0, rotate: `${ang}deg`, transformOrigin: "0 0", opacity: ip(tt, [-10, -6], [0, 1]) }}>
@@ -412,11 +412,11 @@ const finPath = (slack: number) =>
   );
 const FIN_ON = 0.5;
 
-export const FinaleStage: React.FC<{ c: number }> = ({ c }) => {
+export const FinaleStage: React.FC<{ c: number; rib?: number }> = ({ c, rib = 4 }) => {
   const l = useCurrentFrame();
-  const slack = 100 * (1 - spring(l - 14, 0.3, 7)); // pulled taut, settles with a small rebound
+  const slack = 100 * (1 - spring(l - (rib + 10), 0.3, 7)); // pulled taut, settles with a small rebound
   const path = finPath(slack);
-  const to = ip(l, [4, 30], [0, 1], easeInOut);
+  const to = ip(l, [rib, rib + 26], [0, 1], easeInOut);
   const tw = (u: number) => (u < FIN_ON ? Math.sin(u * 7 - l * 0.08) * 0.8 + 0.28 : 0.1);
   const cam = ip(l, [10, c + 180], [1.0, 1.04], easeInOut);
   return (

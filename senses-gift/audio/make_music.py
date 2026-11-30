@@ -75,6 +75,7 @@ def fit(track, bpm, key, allow_break, out_path, target=TARGET_LUFS, length=LEN, 
 # Longer videos on their own tempo grid: name: (track, bpm, key s, allow_break, LUFS, length s, grid bpm)
 LONG = {
     "gift": ("mixkit_912", 89.10, 640 / 30, True, -18.0, 880 / 30, 90.0),  # «My Christmas Prayer» — film score; 90 BPM = 20 frames/beat
+    "gift15": ("mixkit_912", 89.10, 315 / 30, True, -18.0, 450 / 30, 90.0),  # 15 s ad cut: the same lift lands at 10.5 s
 }
 
 if __name__ == "__main__":

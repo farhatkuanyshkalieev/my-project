@@ -94,7 +94,26 @@ GIFT = [
     ("hit", "click", 22.63, 0.22, 0.0, 1.2),                            # CTA appears (679)
 ]
 
+# 15 s ad cut (GiftShort15): same palette of sounds, re-timed to the short layout.
+GIFT15 = [
+    ("hit", "whoosh", 0.03, 0.34, 0.3, 1.05),                           # question + envelope rising on frame 0
+    ("hit", "whoosh", 0.45, 0.16, -0.4, 0.9),                           # band wraps (12–54)
+    ("hit", "whoosh_elec", 1.45, 0.14, 0.0, 0.85),                      # offer named (44)
+    ("hit", "click", 2.03, 0.26, -0.1, 0.85),                           # bow tightens (58–61)
+    ("hit", "whoosh", 3.6, 0.2, 0.3, 1.1),                              # untie (108)
+    ("hit", "whoosh", 3.93, 0.24, -0.4, 0.75),                          # sleeve pulled away (118)
+    ("hit", "whoosh_elec", 7.07, 0.13, 0.0, 0.9),                       # garland draws (212)
+    ("hit", "click", 7.57, 0.18, -0.5, 1.25), ("hit", "click", 7.93, 0.18, -0.15, 1.15),    # tags land (227 / 238)
+    ("hit", "click", 8.3, 0.18, 0.2, 1.3), ("hit", "click", 8.67, 0.2, 0.5, 1.1),          # (249 / 260)
+    ("hit", "whoosh", 9.13, 0.2, 0.0, 0.85),                            # garland pulled up (274)
+    ("hit", "whoosh_elec", 9.4, 0.13, -0.3, 0.8),                       # ribbon enters the finale (282)
+    ("hit", "click", 10.17, 0.24, -0.2, 0.85),                          # final bow pulls tight (301–305)
+    ("hit", "whoosh_3d", 10.5, 0.42), ("hit", "riser", 10.5, 0.28), ("hit", "cut", 10.5, 0.38),  # lift (315)
+    ("hit", "click", 11.83, 0.22, 0.0, 1.2),                            # CTA appears (355)
+]
+
 for name, ev in (("senses", SENSES), ("serum", SERUM), ("hint", HINT), ("flight", FLIGHT)):
     write(os.path.join(OUT, f"{name}_sfx.wav"), track(ev))
 write(os.path.join(OUT, "gift_sfx.wav"), track(GIFT, 880 / 30, -11.0))
+write(os.path.join(OUT, "gift15_sfx.wav"), track(GIFT15, 450 / 30, -11.0))
 print("ok")
