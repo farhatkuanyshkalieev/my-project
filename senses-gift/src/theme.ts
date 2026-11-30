@@ -9,7 +9,8 @@ if (typeof document !== "undefined") {
   const handle = delayRender("Loading local fonts");
   Promise.all(
     manifest.map((m) => {
-      const face = new FontFace(m.family, `url(${staticFile(`fonts/${m.file}`)}) format("woff2")`, {
+      const fmt = m.file.endsWith(".ttf") ? "truetype" : "woff2";
+      const face = new FontFace(m.family, `url(${staticFile(`fonts/${m.file}`)}) format("${fmt}")`, {
         style: m.style,
         weight: m.weight,
         unicodeRange: m.range,
@@ -31,6 +32,7 @@ export const fonts = {
   serif: "'Great Vibes', cursive", // script accents ("The", "wish list" in their posts)
   sans: "'Montserrat', sans-serif",
   ig: "'Onest', sans-serif", // Instagram-Sans-like grotesk, used for the chat-story video
+  title: "'Cormorant SC', serif", // client's headline face
 };
 
 // SENSES Clinic palette (from their logo and feed). Key names kept from the first draft:

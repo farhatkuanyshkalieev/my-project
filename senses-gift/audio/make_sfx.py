@@ -9,11 +9,11 @@ LEN = 19.0
 OUT = os.path.join(os.path.dirname(__file__), "..", "public", "audio")
 
 
-def track(events):
-    buf = np.zeros((2, int(SR * LEN)))
+def track(events, length=LEN, peak_db=-6.0):
+    buf = np.zeros((2, int(SR * length)))
     for e in events:
         (clip if e[0] == "clip" else hit)(buf, *e[1:])
-    return norm(reverb(buf, 0.1, make_ir(1.2, 5.0, 7000)), -6.0)
+    return norm(reverb(buf, 0.1, make_ir(1.2, 5.0, 7000)), peak_db)
 
 
 # Idea 1 «5 чувств»
@@ -74,6 +74,21 @@ FLIGHT = [
     ("hit", "whoosh", 14.0, 0.4), ("hit", "whoosh_elec", 15.0, 0.5, 0.3), ("hit", "click", 15.5, 0.4),
 ]
 
+# «SENSES — The Gift of Beauty» (29.3 s, 90 BPM): restrained — air, ribbon and paper, no bloops.
+GIFT = [
+    ("hit", "whoosh", 0.55, 0.22, 0.4), ("hit", "whoosh_elec", 2.0, 0.16, -0.3, 0.85), ("hit", "whoosh", 3.25, 0.22, 0.0, 0.9),
+    ("hit", "whoosh_elec", 3.7, 0.15, 0.0, 0.8), ("hit", "click", 5.33, 0.28, 0.0, 0.85),
+    ("hit", "whoosh", 7.35, 0.2, -0.2, 1.1), ("hit", "whoosh", 7.95, 0.22, 0.3, 0.75),
+    ("hit", "whoosh_elec", 10.67, 0.16, -0.3, 0.9), ("hit", "cut", 10.67, 0.16, 0.0, 0.9),
+    ("hit", "whoosh_elec", 12.67, 0.16, 0.3, 0.95), ("hit", "cut", 12.67, 0.16, 0.0, 0.95),
+    ("hit", "whoosh_elec", 14.67, 0.16, -0.3, 1.0), ("hit", "cut", 14.67, 0.16, 0.0, 1.0),
+    ("hit", "click", 16.67, 0.18, -0.5, 1.25), ("hit", "click", 18.0, 0.18, -0.15, 1.15),
+    ("hit", "click", 19.33, 0.18, 0.2, 1.3), ("hit", "click", 20.67, 0.2, 0.5, 1.1),
+    ("hit", "whoosh_3d", 21.3, 0.42), ("hit", "riser", 21.33, 0.28), ("hit", "cut", 21.33, 0.4),
+    ("hit", "click", 22.67, 0.26, 0.0, 0.85), ("hit", "whoosh_elec", 23.33, 0.14, 0.2, 0.8),
+]
+
 for name, ev in (("senses", SENSES), ("serum", SERUM), ("hint", HINT), ("flight", FLIGHT)):
     write(os.path.join(OUT, f"{name}_sfx.wav"), track(ev))
+write(os.path.join(OUT, "gift_sfx.wav"), track(GIFT, 880 / 30, -11.0))
 print("ok")

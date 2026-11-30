@@ -30,16 +30,16 @@ def stretch(src, ratio, dst):
                     "-filter:a", f"atempo={ratio:.5f}", "-ar", str(SR), "-ac", "2", dst], check=True)
 
 
-def fit(track, bpm, key, allow_break, out_path, target=TARGET_LUFS):
-    """Stretch `track` to 120 BPM and write a 19 s excerpt whose energy lift lands on `key`."""
+def fit(track, bpm, key, allow_break, out_path, target=TARGET_LUFS, length=LEN, grid_bpm=120.0):
+    """Stretch `track` to `grid_bpm` and write a `length`-second excerpt whose energy lift lands on `key`."""
     src = os.path.join(HERE, "tracks", track + ".wav")
     tmp = os.path.join(HERE, "tracks", track + "_120.wav")
-    stretch(src, 120.0 / bpm, tmp)
+    stretch(src, grid_bpm / bpm, tmp)
     _, x = wavfile.read(tmp)
     x = x.astype(float) / 32768
     mono = x.mean(axis=1)
     y = librosa.resample(mono, orig_sr=SR, target_sr=22050)
-    _, beats = librosa.beat.beat_track(y=y, sr=22050, start_bpm=120, tightness=400)
+    _, beats = librosa.beat.beat_track(y=y, sr=22050, start_bpm=grid_bpm, tightness=400)
     bt = librosa.frames_to_time(beats, sr=22050)
     hop = 512
     rms = librosa.feature.rms(y=y, hop_length=hop)[0]
@@ -49,10 +49,10 @@ def fit(track, bpm, key, allow_break, out_path, target=TARGET_LUFS):
     best = None
     for i in range(4, len(bt) - 4):
         o = bt[i] - key
-        if o < 0 or o + LEN > dur - 0.5:
+        if o < 0 or o + length > dur - 0.5:
             continue
         lift = e[i : i + 4].mean() - e[i - 4 : i].mean()
-        seg = (rt >= o) & (rt < o + LEN)
+        seg = (rt >= o) & (rt < o + length)
         body = np.percentile(20 * np.log10(rms[seg] + 1e-9), 20)  # avoid excerpts with silent holes
         score = lift + 0.15 * body
         if not allow_break and np.min(20 * np.log10(rms[seg] + 1e-9)) < -40:
@@ -61,7 +61,7 @@ def fit(track, bpm, key, allow_break, out_path, target=TARGET_LUFS):
             best = (score, o, lift)
     _, o, lift = best
     a = int(o * SR)
-    seg = x[a : a + int(LEN * SR)].T.copy()
+    seg = x[a : a + int(length * SR)].T.copy()
     fi, fo = int(0.03 * SR), int(1.2 * SR)
     seg[:, :fi] *= np.linspace(0, 1, fi)
     seg[:, -fo:] *= np.linspace(1, 0, fo) ** 1.5
@@ -72,7 +72,15 @@ def fit(track, bpm, key, allow_break, out_path, target=TARGET_LUFS):
     return o, lift
 
 
+# Longer videos on their own tempo grid: name: (track, bpm, key s, allow_break, LUFS, length s, grid bpm)
+LONG = {
+    "gift": ("mixkit_912", 89.10, 640 / 30, True, -18.0, 880 / 30, 90.0),  # «My Christmas Prayer» — film score; 90 BPM = 20 frames/beat
+}
+
 if __name__ == "__main__":
     for name, (track, bpm, key, allow_break, target) in VIDEOS.items():
         o, lift = fit(track, bpm, key, allow_break, os.path.join(OUT, f"{name}_music.wav"), target)
         print(f"{name:7s} {track:14s} offset={o:6.2f}s lift={lift:+.1f}dB at video {key}s")
+    for name, (track, bpm, key, allow_break, target, length, grid) in LONG.items():
+        o, lift = fit(track, bpm, key, allow_break, os.path.join(OUT, f"{name}_music.wav"), target, length, grid)
+        print(f"{name:7s} {track:14s} offset={o:6.2f}s lift={lift:+.1f}dB at video {key:.2f}s")

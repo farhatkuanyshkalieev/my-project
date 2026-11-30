@@ -17,5 +17,9 @@ for (const [mod, style, weights] of want) {
     out.push({ family: info.fontFamily, style, weight: w, file, range: info.unicodeRanges[sub] });
   }
 }
+// Client-supplied headline font (Cormorant SC TTFs in public/fonts, full Cyrillic).
+for (const [w, n] of [["300", "Light"], ["400", "Regular"], ["500", "Medium"], ["600", "SemiBold"], ["700", "Bold"]]) {
+  out.push({ family: "Cormorant SC", style: "normal", weight: w, file: `CormorantSC-${n}.ttf`, range: "U+0000-FFFF" });
+}
 fs.writeFileSync("src/fontManifest.json", JSON.stringify(out, null, 1));
 console.log(out.length, "files");
