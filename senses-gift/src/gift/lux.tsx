@@ -57,8 +57,9 @@ export const TrackIn: React.FC<{
   dur?: number;
   out?: number;
   font?: string;
+  track?: number; // starting letter-spacing (em); long lines start tighter so they never leave the safe area
   style?: React.CSSProperties;
-}> = ({ text, at, size, color = NY.ivory, weight = 500, dur = 26, out, font = fonts.title, style }) => {
+}> = ({ text, at, size, color = NY.ivory, weight = 500, dur = 26, out, font = fonts.title, track = 0.32, style }) => {
   const f = useCurrentFrame();
   const o = ip(f, [at, at + dur * 0.7], [0, 1], easeOut) * (out === undefined ? 1 : ip(f, [out, out + 12], [1, 0]));
   return (
@@ -70,7 +71,7 @@ export const TrackIn: React.FC<{
         lineHeight: 1.04,
         color,
         whiteSpace: "nowrap",
-        letterSpacing: `${ip(f, [at, at + dur], [0.32, 0.04], easeOut)}em`,
+        letterSpacing: `${ip(f, [at, at + dur], [track, 0.04], easeOut)}em`,
         opacity: o,
         translate: `0px ${ip(f, [at, at + dur], [size * 0.18, 0], easeOut) + (out === undefined ? 0 : ip(f, [out, out + 12], [0, -size * 0.2]))}px`,
         ...style,
