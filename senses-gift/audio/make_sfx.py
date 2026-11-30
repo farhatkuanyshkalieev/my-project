@@ -81,10 +81,9 @@ GIFT = [
     ("hit", "click", 5.47, 0.28, -0.1, 0.85),                           # bow tightens (164)
     ("hit", "whoosh", 7.2, 0.2, 0.3, 1.1),                              # untie (214)
     ("hit", "whoosh", 8.0, 0.24, -0.4, 0.75),                           # sleeve pulled away (226–258)
-    ("hit", "whoosh_elec", 11.43, 0.17, -0.3, 0.9), ("hit", "cut", 11.43, 0.14, 0.0, 0.9),   # sash passes (343)
-    ("hit", "whoosh_elec", 12.73, 0.17, 0.0, 0.95), ("hit", "cut", 12.73, 0.14, 0.0, 0.95),  # (382)
-    ("hit", "whoosh_elec", 14.07, 0.17, 0.3, 1.0), ("hit", "cut", 14.07, 0.14, 0.0, 1.0),    # (422)
-    ("hit", "whoosh_elec", 15.17, 0.14, 0.0, 0.9),                     # last pass clears the stage
+    ("hit", "whoosh_elec", 10.93, 0.16, -0.3, 0.9), ("hit", "cut", 10.77, 0.13, 0.0, 0.9),   # ribbon threads word 1 (323)
+    ("hit", "whoosh_elec", 12.23, 0.16, 0.0, 0.95), ("hit", "cut", 12.07, 0.13, 0.0, 0.95),  # word 2 (362)
+    ("hit", "whoosh_elec", 13.57, 0.16, 0.3, 1.0), ("hit", "cut", 13.4, 0.13, 0.0, 1.0),     # word 3 (402)
     ("hit", "whoosh", 20.9, 0.2, 0.0, 0.85),                            # garland pulled up (621–639)
     ("hit", "click", 16.03, 0.18, -0.5, 1.25), ("hit", "click", 17.37, 0.18, -0.15, 1.15),  # tags land
     ("hit", "click", 18.67, 0.18, 0.2, 1.3), ("hit", "click", 19.97, 0.2, 0.5, 1.1),

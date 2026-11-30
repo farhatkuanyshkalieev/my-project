@@ -1,4 +1,5 @@
 import { AbsoluteFill, Easing, useCurrentFrame } from "remotion";
+import { measureText } from "@remotion/layout-utils";
 import { easeInOut, easeOut, fonts, ip } from "../theme";
 import { Bow, Caps, CertCard, Envelope, GoldFlecks, NY, TrackIn } from "./lux";
 import { AIR, CONTACT, P, RibbonPolys, spline, spring, sway } from "./ribbon";
@@ -48,7 +49,7 @@ export const HookScene: React.FC = () => {
   );
   const to = ip(f, [0, 72], [0, 1], Easing.bezier(0.42, 0, 0.2, 1));
   const from = ip(f, [58, 104], [0, 1], Easing.bezier(0.6, 0, 0.85, 0.6));
-  const tw = (u: number) => u * 5 + f * 0.035 + 0.35;
+  const tw = (u: number) => 0.35 + 1.25 * Math.sin(u * 3.3 + f * 0.035) + 0.45 * Math.sin(u * 8.1 - f * 0.05);
   const depth = (u: number) => path[Math.round(u * (path.length - 1))].y - 880; // top of the loop passes behind the words
   const ribbon = (layer: "front" | "back") => (
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
@@ -113,11 +114,19 @@ export const EnvelopeScene: React.FC = () => {
           <Bow size={300} p={spring(g - 148)} sway={sway(g - 160, 9, 0.25, 18)} />
         </div>
       </AbsoluteFill>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1405, display: "flex", flexDirection: "column", alignItems: "center", gap: 20, opacity: ip(g, [200, 212], [1, 0]) }}>
-        <Caps text="ПОДАРИ ТО," at={170 - T.envelope[0]} size={28} />
-        <TrackIn text="ЧТО ХОЧЕТСЯ КАЖДОЙ" at={184 - T.envelope[0]} size={70} />
-      </div>
+      <WishLine at={152 - T.envelope[0]} />
     </AbsoluteFill>
+  );
+};
+
+// «Подари то, что хочется каждой» — shown from 152, held across the hard cut, fades out in scene 3.
+const WishLine: React.FC<{ at: number; fade?: [number, number] }> = ({ at, fade }) => {
+  const f = useCurrentFrame();
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1405, display: "flex", flexDirection: "column", alignItems: "center", gap: 20, opacity: fade ? ip(f, fade, [1, 0], easeInOut) : 1 }}>
+      <Caps text="ПОДАРИ ТО," at={at} size={30} />
+      <TrackIn text="ЧТО ХОЧЕТСЯ КАЖДОЙ" at={at + 12} size={70} />
+    </div>
   );
 };
 
@@ -164,6 +173,7 @@ export const CardScene: React.FC = () => {
           <Bow size={300} p={1 - ip(g, [214, 226], [0, 1], easeInOut) * 0.7} sway={-6 * ip(g, [214, 226], [0, 1])} />
         </div>
       </AbsoluteFill>
+      <WishLine at={152 - T.card[0]} fade={[8, 30]} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 250, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
         <TrackIn text="ВРЕМЯ, ПОСВЯЩЁННОЕ" at={243 - T.card[0]} size={68} />
         <TrackIn text="ТОЛЬКО СЕБЕ" at={255 - T.card[0]} size={68} color={NY.goldLight} />
@@ -172,80 +182,110 @@ export const CardScene: React.FC = () => {
   );
 };
 
-// ───────────────────────── 4. Words: the ribbon sweeps across like a sash and turns each page ─────────────────────────
-// Each word is revealed behind the ribbon's trailing edge and wiped away by the next pass, so the
-// ribbon *is* the transition. The camera alternates: push-in, lateral drift, pull-out.
+// ───────────────────────── 4. Words: the ribbon threads through each word ─────────────────────────
+// Each word is laid out letter by letter from real font metrics, so (a) its size is fitted to the
+// safe area and (b) the ribbon can weave exactly: over one letter, under the next. The ribbon is
+// pulled through from left to right while the word tracks in, then leaves; the next word follows
+// on the next accent.
 const WORDS: { w: string; at: number }[] = [
-  { w: "КРАСОТУ.", at: 20 }, // seam crosses centre on the 343 accent
-  { w: "ЗАБОТУ.", at: 59 }, // 382
-  { w: "УДОВОЛЬСТВИЕ.", at: 99 }, // 422
+  { w: "КРАСОТУ", at: 0 }, // 323 bar
+  { w: "ЗАБОТУ", at: 39 }, // 362 strong beat
+  { w: "УДОВОЛЬСТВИЕ", at: 79 }, // 402 bar
 ];
-const WIPES = [17, 56, 96, 129]; // the last pass clears the stage for the tags
-const SLOPE = 0.333; // the seam leans with the ribbon
-const sashX = (f: number, at: number) => ip(f, [at - 14, at + 22], [-560, 1400], Easing.bezier(0.4, 0, 0.3, 1)); // seam crosses centre on the accent
-const seam = (x0: number, y: number) => x0 + (1500 - y) * SLOPE;
+const SAFE_W = 880; // widest the word may be at rest (incl. tracking and camera push)
+const LS_REST = 0.03;
+const LS_IN = 0.1;
+const CY = 960; // optical centre of the caps
+const RY = (size: number) => CY + size * 0.17; // the ribbon threads the lower third, keeping the tops of the letters legible
+
+const layoutWord = (w: string) => {
+  const font = { fontFamily: fonts.title, fontWeight: "600" as const };
+  const unit = measureText({ text: w, fontSize: 100, ...font }).width / 100; // width per px of font size
+  const size = Math.min(190, SAFE_W / (1.035 * (unit + LS_REST * (w.length - 1))));
+  // advance of each prefix → left edge of each letter (no tracking)
+  const x = w.split("").map((_, i) => (i === 0 ? 0 : measureText({ text: w.slice(0, i), fontSize: size, ...font }).width));
+  const adv = w.split("").map((_, i) => measureText({ text: w.slice(0, i + 1), fontSize: size, ...font }).width - x[i]);
+  return { size, x, adv };
+};
+
+const WordWeave: React.FC<{ w: string; at: number; until: number }> = ({ w, at, until }) => {
+  const f = useCurrentFrame();
+  const { size, x, adv } = layoutWord(w);
+  const ls = ip(f, [at, at + 26], [LS_IN, LS_REST], easeOut) * size;
+  const total = x[x.length - 1] + adv[adv.length - 1] + ls * (w.length - 1);
+  const left = 540 - total / 2;
+  const lx = x.map((v, i) => left + v + ls * i); // letter left edges on screen
+  const inA = ip(f, [at, at + 16], [0, 1], easeOut);
+  const outA = ip(f, [until, until + 10], [1, 0], easeInOut);
+  const push = ip(f, [at, until + 10], [1.0, 1.03], (t) => t);
+  // ribbon: a gentle wave through the cap-height centre, pulled through from left to right
+  const path = spline(
+    Array.from({ length: 8 }).map((_, i) => ({ x: -260 + i * 228, y: RY(size) + Math.sin(i * 1.15 + at * 0.05) * 14 })),
+    240,
+  );
+  const to = ip(f, [at - 6, at + 16], [0, 1], Easing.bezier(0.42, 0, 0.25, 1));
+  const from = ip(f, [at + 6, at + 27], [0, 1], Easing.bezier(0.55, 0, 0.6, 1));
+  const tw = (u: number) => 0.3 + 0.55 * Math.sin(u * 3.1 + f * 0.04) + 0.25 * Math.sin(u * 7.3 - f * 0.03);
+  // over / under alternates letter by letter (ribbon and letters share the same camera layer)
+  const depth = (u: number) => {
+    const px = path[Math.round(u * (path.length - 1))].x;
+    let idx = -1;
+    for (let i = 0; i < lx.length; i++) if (px >= lx[i] - ls / 2) idx = i;
+    return idx < 0 || idx % 2 === 0 ? 1 : -1;
+  };
+  if (f < at - 2 || f > until + 12) return null;
+  // Layers: ribbon shadow on the velvet → ribbon behind letters → letters → ribbon in front.
+  const ribbon = (layer: "front" | "back") => (
+    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+      {layer === "back" && (
+        <RibbonPolys id={`ww-${at}-sh`} path={path} width={46} twist={tw} from={from} to={to} paint="shadow" shadow={{ dx: 6, dy: 14, blur: 8, opacity: 0.4 }} />
+      )}
+      <RibbonPolys id={`ww-${at}-${layer}`} path={path} width={46} twist={tw} from={from} to={to} depth={depth} layer={layer} paint="ribbon" />
+    </svg>
+  );
+  const letters = (shadow: boolean) =>
+    w.split("").map((ch, i) => (
+      <div
+        key={`${shadow ? "s" : "l"}${i}`}
+        style={{
+          position: "absolute",
+          left: lx[i],
+          top: CY - size * 0.47, // caps' optical centre sits on the ribbon line
+          fontFamily: fonts.title,
+          fontWeight: 600,
+          fontSize: size,
+          lineHeight: 1,
+          color: shadow ? "transparent" : NY.ivory,
+          textShadow: shadow ? "0 16px 30px rgba(20,0,0,0.5)" : undefined,
+          opacity: inA * ip(f, [at + i * 0.8, at + 10 + i * 0.8], [0, 1]),
+        }}
+      >
+        {ch}
+      </div>
+    ));
+  return (
+    <AbsoluteFill style={{ opacity: outA, translate: `0px ${ip(f, [until, until + 10], [0, -14])}px` }}>
+      <AbsoluteFill style={{ scale: String(push) }}>
+        {/* letters' shadow sits under the ribbon, so it never darkens the ribbon in blocks */}
+        {letters(true)}
+        {ribbon("back")}
+        {letters(false)}
+        {ribbon("front")}
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
 
 export const WordsScene: React.FC = () => {
   const f = useCurrentFrame();
-  const cams = [
-    { scale: ip(f, [17, 96], [1.0, 1.06], (t) => t), x: 0 },
-    { scale: 1.02, x: ip(f, [56, 135], [30, -30], (t) => t) },
-    { scale: ip(f, [96, 138], [1.07, 1.0], easeOut), x: 0 },
-  ];
   return (
     <AbsoluteFill>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 735, display: "flex", justifyContent: "center", opacity: ip(f, [128, 138], [1, 0]) }}>
-        <Caps text="ПОДАРИ" at={22} size={30} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 760, display: "flex", justifyContent: "center", opacity: ip(f, [128, 138], [1, 0]) }}>
+        <Caps text="ПОДАРИ" at={2} size={30} />
       </div>
-      {WORDS.map(({ w, at }, i) => {
-        const inX = sashX(f, WIPES[i]);
-        const outX = sashX(f, WIPES[i + 1]);
-        if (f < WIPES[i] - 14 || outX > 1390) return null;
-        const size = Math.min(200, 930 / (w.length * 0.63));
-        const clip = `polygon(${seam(outX, 0)}px 0px, ${seam(inX, 0)}px 0px, ${seam(inX, 1920)}px 1920px, ${seam(outX, 1920)}px 1920px)`;
-        return (
-          <AbsoluteFill key={w} style={{ clipPath: clip }}>
-            <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", scale: String(cams[i].scale), translate: `${cams[i].x}px 0px` }}>
-              <div
-                style={{
-                  fontFamily: fonts.title,
-                  fontWeight: 500,
-                  fontSize: size,
-                  lineHeight: 1,
-                  whiteSpace: "nowrap",
-                  letterSpacing: `${ip(f, [at, at + 26], [0.1, 0.03], easeOut)}em`,
-                  backgroundImage: `linear-gradient(180deg, #FFFDF6 0%, ${NY.ivory} 55%, #E9D9B8 100%)`,
-                  WebkitBackgroundClip: "text",
-                  backgroundClip: "text",
-                  color: "transparent",
-                  filter: "drop-shadow(0 18px 30px rgba(20,0,0,0.45))",
-                }}
-              >
-                {w}
-              </div>
-            </AbsoluteFill>
-          </AbsoluteFill>
-        );
-      })}
-      {WIPES.map((at, k) => {
-        const x0 = sashX(f, at);
-        if (x0 <= -559 || x0 >= 1399) return null;
-        const path = spline(
-          [
-            { x: x0 - 40, y: 1620 },
-            { x: x0, y: 1500 },
-            { x: x0 + 150 + Math.sin(f * 0.2 + k) * 12, y: 1000 },
-            { x: x0 + 360, y: 420 },
-            { x: x0 + 400, y: 300 },
-          ],
-          160,
-        );
-        return (
-          <svg key={k} width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-            <RibbonPolys id={`sash${k}`} path={path} width={100} twist={(u) => 0.35 + Math.sin(u * 4 + k) * 0.45} />
-          </svg>
-        );
-      })}
+      {WORDS.map((w, i) => (
+        <WordWeave key={w.w} w={w.w} at={w.at} until={i < WORDS.length - 1 ? WORDS[i + 1].at - 6 : 130} />
+      ))}
     </AbsoluteFill>
   );
 };
@@ -255,11 +295,15 @@ export const WordsScene: React.FC = () => {
 // Tags fall, the string snaps taut, they bounce and swing with damping. Strings stay attached
 // to the moving garland.
 const TAGS: { word: string; x: number; len: number; land: number; gold?: boolean }[] = [
-  { word: "мамы", x: 150, len: 330, land: 20 }, // 481 bar
-  { word: "любимой", x: 390, len: 560, land: 60 }, // 521
-  { word: "подруги", x: 635, len: 300, land: 99 }, // 560 bar
-  { word: "себя", x: 880, len: 640, land: 138, gold: true }, // 599
+  { word: "мамы", x: 178, len: 330, land: 20 }, // 481 bar   (all tags ≥ 60 px inside the frame)
+  { word: "любимой", x: 410, len: 560, land: 60 }, // 521
+  { word: "подруги", x: 645, len: 300, land: 99 }, // 560 bar
+  { word: "себя", x: 886, len: 640, land: 138, gold: true }, // 599
 ];
+
+// script size that fits the tag with a 22 px margin each side (measured, not guessed)
+const tagScript = (word: string, W: number, max: number) =>
+  Math.min(max, (W - 44) / (measureText({ text: word, fontSize: 100, fontFamily: fonts.serif, fontWeight: "400" }).width / 100));
 
 const garlandY = (x: number, f: number) => {
   const base = 470 + 80 * (1 - Math.pow((x - 540) / 680, 2));
@@ -291,7 +335,7 @@ export const TagsScene: React.FC = () => {
         const bounce = tt >= 0 ? 16 * Math.exp(-tt / 7) * Math.sin(tt * 0.55) : 0;
         const len = t.len + fall + bounce;
         const ang = sway(tt, i % 2 ? 4.5 : -4.5, 0.2, 26);
-        const W = t.gold ? 260 : 230;
+        const W = t.gold ? 260 : 220;
         const H = t.gold ? 370 : 330;
         const slack = Math.max(0, -fall); // string slack while the tag is still falling
         return (
@@ -318,7 +362,7 @@ export const TagsScene: React.FC = () => {
             >
               <div style={{ position: "absolute", top: 22, width: 22, height: 22, borderRadius: 11, background: NY.burgundyDeep, boxShadow: `inset 0 0 0 4px ${t.gold ? "#B8925A" : "#D9CDB8"}` }} />
               <div style={{ fontFamily: fonts.sans, fontWeight: 500, fontSize: 24, letterSpacing: "0.32em", color: t.gold ? NY.burgundy : NY.ink, marginTop: 34 }}>ДЛЯ</div>
-              <div style={{ fontFamily: fonts.serif, fontSize: t.gold ? 104 : 80, lineHeight: 1.1, color: t.gold ? NY.burgundy : NY.penInk }}>{t.word}</div>
+              <div style={{ fontFamily: fonts.serif, fontSize: tagScript(t.word, W, t.gold ? 104 : 80), lineHeight: 1.1, color: t.gold ? NY.burgundy : NY.penInk, whiteSpace: "nowrap" }}>{t.word}</div>
             </div>
           </div>
         );
@@ -372,7 +416,7 @@ export const FinaleScene: React.FC = () => {
           <CertCard width={580} fillAt={-400} />
         </div>
       </AbsoluteFill>
-      <GoldFlecks start={680 - T.finale[0]} count={36} />
+      <GoldFlecks start={680 - T.finale[0]} count={18} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 1235, display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
         <TrackIn text="ПОДАРИ КРАСОТУ." at={699 - T.finale[0]} size={78} />
         <TrackIn text="ПОДАРИ SENSES." at={719 - T.finale[0]} size={78} color={NY.goldLight} />
@@ -381,7 +425,7 @@ export const FinaleScene: React.FC = () => {
         <Caps text="ПОДАРОЧНЫЕ СЕРТИФИКАТЫ" at={759 - T.finale[0]} size={28} />
         <Caps text="УЖЕ ДОСТУПНЫ К ПРИОБРЕТЕНИЮ" at={765 - T.finale[0]} size={28} />
         <div style={{ height: 22 }} />
-        <Caps text="МАНГИЛИК ЕЛ, 35  ·  +7 777 155 35 35" at={778 - T.finale[0]} size={32} color={NY.ivory} />
+        <Caps text="МАНГИЛИК ЕЛ, 35  ·  +7 777 155 35 35" at={778 - T.finale[0]} size={36} color={NY.ivory} style={{ letterSpacing: "0.12em", fontWeight: 500 }} />
       </div>
     </AbsoluteFill>
   );

@@ -93,6 +93,7 @@ type Opts = {
   depth?: (u: number) => number; // >= 0 front, < 0 back
   layer?: "front" | "back" | "all";
   shadow?: Shadow | false;
+  paint?: "both" | "shadow" | "ribbon"; // split shadow and fabric into separate layers (for weaving)
 };
 
 export const RibbonPolys: React.FC<{ path: P[] } & Opts & { id: string }> = ({
@@ -104,6 +105,7 @@ export const RibbonPolys: React.FC<{ path: P[] } & Opts & { id: string }> = ({
   depth,
   layer = "all",
   shadow = AIR,
+  paint = "both",
   id,
 }) => {
   const n = path.length;
@@ -118,7 +120,9 @@ export const RibbonPolys: React.FC<{ path: P[] } & Opts & { id: string }> = ({
     const l = Math.hypot(dx, dy) || 1;
     const u = i / (n - 1);
     const th = twist(u);
-    const hw = (width / 2) * Math.max(Math.abs(Math.cos(th)), 0.06);
+    // soft fabric: the width breathes very slightly along the length; never thinner than its thickness
+    const ripple = 1 + 0.025 * Math.sin(u * 37 + th * 0.7);
+    const hw = Math.max((width / 2) * Math.abs(Math.cos(th)) * ripple, 2.2);
     return { p: path[i], nx: -dy / l, ny: dx / l, th, hw, u };
   };
   const F = Array.from({ length: i1 - i0 + 1 }, (_, k) => fr(i0 + k));
@@ -163,7 +167,7 @@ export const RibbonPolys: React.FC<{ path: P[] } & Opts & { id: string }> = ({
   }
   return (
     <>
-      {shadow && (
+      {shadow && paint !== "ribbon" && (
         <g opacity={shadow.opacity} transform={`translate(${shadow.dx} ${shadow.dy})`} filter={`url(#${id}-sh)`}>
           <defs>
             <filter id={`${id}-sh`} x="-30%" y="-30%" width="160%" height="160%">
@@ -173,6 +177,10 @@ export const RibbonPolys: React.FC<{ path: P[] } & Opts & { id: string }> = ({
           <path d={shadows.join(" ")} fill="#140000" />
         </g>
       )}
+      {paint !== "shadow" && (
+      <>
+      {/* thickness: a darker under-edge peeking out below the face, like the cut edge of satin */}
+      <path d={shadows.join(" ")} fill="#3A2408" transform="translate(0 2.2)" />
       <defs>
         {quads.map((q, i) => (
           <linearGradient key={i} id={`${id}-g${i}`} gradientUnits="userSpaceOnUse" x1={q.g[0]} y1={q.g[1]} x2={q.g[2]} y2={q.g[3]}>
@@ -185,8 +193,10 @@ export const RibbonPolys: React.FC<{ path: P[] } & Opts & { id: string }> = ({
       {quads.map((q, i) => (
         <path key={i} d={q.d} fill={`url(#${id}-g${i})`} />
       ))}
-      <path d={edgeA.join(" ")} stroke="#3E2A0E" strokeWidth={1.1} strokeOpacity={0.4} fill="none" />
-      <path d={edgeB.join(" ")} stroke="#3E2A0E" strokeWidth={1.1} strokeOpacity={0.4} fill="none" />
+      <path d={edgeA.join(" ")} stroke="#3E2A0E" strokeWidth={1} strokeOpacity={0.3} fill="none" />
+      <path d={edgeB.join(" ")} stroke="#3E2A0E" strokeWidth={1} strokeOpacity={0.3} fill="none" />
+      </>
+      )}
     </>
   );
 };

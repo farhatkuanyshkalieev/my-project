@@ -332,30 +332,37 @@ export const Bow: React.FC<{ size: number; p: number; sway?: number }> = ({ size
   );
 };
 
-// Gold leaf flakes falling with spin: each flake flips (scaleX = cos) and flashes when it faces the light.
-export const GoldFlecks: React.FC<{ start: number; count?: number }> = ({ start, count = 60 }) => {
+// Gold leaf: small torn fragments of leaf (irregular 6–7 point outlines with a crease) drifting down,
+// flipping as they fall and catching the light only when they face it.
+export const GoldFlecks: React.FC<{ start: number; count?: number }> = ({ start, count = 18 }) => {
   const f = useCurrentFrame() - start;
   if (f < 0) return null;
   return (
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
       {Array.from({ length: count }).map((_, i) => {
-        const delay = random(`d${i}`) * 120;
+        const delay = random(`d${i}`) * 90;
         const t = f - delay;
         if (t < 0) return null;
-        const x = random(`x${i}`) * 1160 - 40 + Math.sin(t * 0.04 + i) * 40;
-        const y = -40 + t * (2.2 + random(`v${i}`) * 2.6);
-        if (y > 1980) return null;
-        const spin = t * (0.08 + random(`s${i}`) * 0.12) + i;
+        const x = 60 + random(`x${i}`) * 960 + Math.sin(t * 0.035 + i) * 46;
+        const y = -30 + t * (1.6 + random(`v${i}`) * 1.6);
+        if (y > 1960) return null;
+        const spin = t * (0.05 + random(`s${i}`) * 0.07) + i;
         const face = Math.cos(spin);
-        const w = 6 + random(`w${i}`) * 12;
-        const flash = Math.pow(Math.max(0, face), 12);
+        const r = 5 + random(`w${i}`) * 7;
+        const n = 6 + Math.floor(random(`n${i}`) * 2);
+        const pts = Array.from({ length: n })
+          .map((_, k) => {
+            const a = (k / n) * Math.PI * 2;
+            const rr = r * (0.55 + random(`p${i}-${k}`) * 0.6);
+            return `${Math.cos(a) * rr},${Math.sin(a) * rr * 0.8}`;
+          })
+          .join(" ");
+        const lit = Math.pow(Math.max(0, face), 6);
         return (
-          <g key={i} transform={`translate(${x} ${y}) rotate(${random(`r${i}`) * 360 + t * 1.5}) scale(${Math.max(0.08, Math.abs(face))} 1)`}>
-            <path
-              d={`M${-w / 2},${-w * 0.35} L${w * 0.45},${-w * 0.5} L${w / 2},${w * 0.3} L${-w * 0.4},${w * 0.45} Z`}
-              fill={flash > 0.4 ? "#FFF6DE" : face > 0 ? NY.gold : NY.goldDeep}
-              opacity={0.9}
-            />
+          <g key={i} transform={`translate(${x} ${y}) rotate(${random(`r${i}`) * 360 + t * 0.9}) scale(${Math.max(0.12, Math.abs(face))} 1)`} opacity={0.85}>
+            <polygon points={pts} fill={face > 0 ? NY.gold : NY.goldDeep} />
+            <polygon points={pts} fill="#FFF3D4" opacity={lit * 0.8} />
+            <path d={`M${-r * 0.5},${-r * 0.1} L${r * 0.45},${r * 0.15}`} stroke="#8C6A35" strokeWidth={0.8} opacity={0.6} />
           </g>
         );
       })}
