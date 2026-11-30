@@ -76,16 +76,21 @@ FLIGHT = [
 
 # «SENSES — The Gift of Beauty» (29.3 s, 90 BPM): restrained — air, ribbon and paper, no bloops.
 GIFT = [
-    ("hit", "whoosh", 0.55, 0.22, 0.4), ("hit", "whoosh_elec", 2.0, 0.16, -0.3, 0.85), ("hit", "whoosh", 3.25, 0.22, 0.0, 0.9),
-    ("hit", "whoosh_elec", 3.7, 0.15, 0.0, 0.8), ("hit", "click", 5.33, 0.28, 0.0, 0.85),
-    ("hit", "whoosh", 7.35, 0.2, -0.2, 1.1), ("hit", "whoosh", 7.95, 0.22, 0.3, 0.75),
-    ("hit", "whoosh_elec", 10.67, 0.16, -0.3, 0.9), ("hit", "cut", 10.67, 0.16, 0.0, 0.9),
-    ("hit", "whoosh_elec", 12.67, 0.16, 0.3, 0.95), ("hit", "cut", 12.67, 0.16, 0.0, 0.95),
-    ("hit", "whoosh_elec", 14.67, 0.16, -0.3, 1.0), ("hit", "cut", 14.67, 0.16, 0.0, 1.0),
-    ("hit", "click", 16.67, 0.18, -0.5, 1.25), ("hit", "click", 18.0, 0.18, -0.15, 1.15),
-    ("hit", "click", 19.33, 0.18, 0.2, 1.3), ("hit", "click", 20.67, 0.2, 0.5, 1.1),
-    ("hit", "whoosh_3d", 21.3, 0.42), ("hit", "riser", 21.33, 0.28), ("hit", "cut", 21.33, 0.4),
-    ("hit", "click", 22.67, 0.26, 0.0, 0.85), ("hit", "whoosh_elec", 23.33, 0.14, 0.2, 0.8),
+    ("hit", "whoosh", 0.55, 0.22, 0.4), ("hit", "whoosh_elec", 1.9, 0.15, -0.3, 0.85), ("hit", "whoosh", 3.2, 0.2, -0.4, 0.9),
+    ("hit", "whoosh_elec", 3.6, 0.14, 0.0, 0.8),                        # envelope rises (105)
+    ("hit", "click", 5.47, 0.28, -0.1, 0.85),                           # bow tightens (164)
+    ("hit", "whoosh", 7.2, 0.2, 0.3, 1.1),                              # untie (214)
+    ("hit", "whoosh", 8.0, 0.24, -0.4, 0.75),                           # sleeve pulled away (226–258)
+    ("hit", "whoosh_elec", 11.43, 0.17, -0.3, 0.9), ("hit", "cut", 11.43, 0.14, 0.0, 0.9),   # sash passes (343)
+    ("hit", "whoosh_elec", 12.73, 0.17, 0.0, 0.95), ("hit", "cut", 12.73, 0.14, 0.0, 0.95),  # (382)
+    ("hit", "whoosh_elec", 14.07, 0.17, 0.3, 1.0), ("hit", "cut", 14.07, 0.14, 0.0, 1.0),    # (422)
+    ("hit", "whoosh_elec", 15.17, 0.14, 0.0, 0.9),                     # last pass clears the stage
+    ("hit", "whoosh", 20.9, 0.2, 0.0, 0.85),                            # garland pulled up (621–639)
+    ("hit", "click", 16.03, 0.18, -0.5, 1.25), ("hit", "click", 17.37, 0.18, -0.15, 1.15),  # tags land
+    ("hit", "click", 18.67, 0.18, 0.2, 1.3), ("hit", "click", 19.97, 0.2, 0.5, 1.1),
+    ("hit", "whoosh_3d", 21.3, 0.42), ("hit", "riser", 21.3, 0.28), ("hit", "cut", 21.3, 0.38),  # climax (639)
+    ("hit", "click", 22.4, 0.26, -0.2, 0.85),                           # final bow (672)
+    ("hit", "whoosh_elec", 23.3, 0.12, 0.2, 0.8),
 ]
 
 for name, ev in (("senses", SENSES), ("serum", SERUM), ("hint", HINT), ("flight", FLIGHT)):

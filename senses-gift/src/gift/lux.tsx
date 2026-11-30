@@ -93,9 +93,9 @@ export const Caps: React.FC<{ text: string; at: number; size?: number; color?: s
     <div
       style={{
         fontFamily: fonts.sans,
-        fontWeight: 300,
+        fontWeight: 400,
         fontSize: size,
-        letterSpacing: `${ip(f, [at, at + 30], [0.6, 0.34])}em`,
+        letterSpacing: `${ip(f, [at, at + 30], [0.5, 0.24])}em`,
         color,
         opacity: ip(f, [at, at + 18], [0, 1]),
         whiteSpace: "nowrap",
@@ -190,6 +190,7 @@ export const Envelope: React.FC<{ width?: number; sweepAt?: number; children?: R
           inset: 0,
           borderRadius: width * 0.012,
           background: `linear-gradient(140deg, #A82730 0%, ${NY.envelope} 45%, #6C0F15 100%)`,
+          boxShadow: "inset 0 2px 0 rgba(255,215,205,0.28), inset 0 -3px 0 rgba(0,0,0,0.28), inset 2px 0 0 rgba(255,215,205,0.12)",
           WebkitMaskImage: `radial-gradient(circle ${notch}px at ${width}px ${h * 0.32}px, transparent ${notch - 0.5}px, #000 ${notch}px)`,
           maskImage: `radial-gradient(circle ${notch}px at ${width}px ${h * 0.32}px, transparent ${notch - 0.5}px, #000 ${notch}px)`,
           overflow: "hidden",
@@ -290,8 +291,10 @@ export const CertCard: React.FC<{ width?: number; fillAt?: number; fills?: [stri
 };
 
 // Satin bow (two loops, knot, tails) drawn in the ribbon's gold; `p` grows it from the knot.
-export const Bow: React.FC<{ size: number; p: number }> = ({ size, p }) => {
+// p: loop growth (a spring value, may overshoot 1); sway: tail swing in degrees (inertia after the pull).
+export const Bow: React.FC<{ size: number; p: number; sway?: number }> = ({ size, p, sway = 0 }) => {
   const sc = Math.max(0.001, p);
+  const tails = Math.min(1, Math.max(0.001, p * 1.15));
   return (
     <svg width={size} height={size * 0.75} viewBox="-130 -110 260 195" style={{ overflow: "visible" }}>
       <defs>
@@ -310,15 +313,17 @@ export const Bow: React.FC<{ size: number; p: number }> = ({ size, p }) => {
         </filter>
       </defs>
       <g filter="url(#bow-sh)">
-        <g transform={`scale(${Math.min(1, sc * 1.2)})`}>
+        <g transform={`rotate(${sway}) scale(${tails} ${Math.min(1.08, tails)})`}>
           <path d="M-8,6 C-30,40 -48,62 -62,84 L-38,74 L-26,92 C-18,62 -10,36 -2,10 Z" fill="url(#bow-r)" />
           <path d="M8,6 C30,40 48,62 62,84 L38,74 L26,92 C18,62 10,36 2,10 Z" fill="url(#bow-l)" />
         </g>
-        <g transform={`scale(${sc})`}>
+        <g transform={`scale(${sc} ${0.92 + 0.08 * sc})`}>
           <path d="M-4,0 C-40,-96 -128,-86 -118,-22 C-112,14 -54,18 -4,6 Z" fill="url(#bow-l)" />
           <path d="M-14,-4 C-44,-60 -96,-62 -98,-28 C-96,-8 -60,-4 -20,0 Z" fill="#7A5A2B" opacity={0.35} />
           <path d="M4,0 C40,-96 128,-86 118,-22 C112,14 54,18 4,6 Z" fill="url(#bow-r)" />
           <path d="M14,-4 C44,-60 96,-62 98,-28 C96,-8 60,-4 20,0 Z" fill="#5A3F18" opacity={0.35} />
+          <path d="M-12,-8 C-40,-74 -104,-74 -110,-34" fill="none" stroke="#FFF6DC" strokeWidth={5} strokeLinecap="round" opacity={0.45} />
+          <path d="M12,-8 C40,-74 104,-74 110,-34" fill="none" stroke="#FFF6DC" strokeWidth={4} strokeLinecap="round" opacity={0.3} />
         </g>
         <rect x={-17} y={-17} width={34} height={30} rx={9} fill="#B8925A" transform={`scale(${Math.min(1, sc * 1.5)})`} />
         <rect x={-10} y={-14} width={8} height={24} rx={4} fill="#F3E2B8" opacity={0.6} transform={`scale(${Math.min(1, sc * 1.5)})`} />

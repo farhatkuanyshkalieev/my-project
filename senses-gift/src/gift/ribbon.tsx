@@ -1,7 +1,14 @@
-// A satin ribbon rendered as a real twisting band: a centre-line spline, a twist angle along it,
-// width = |cos(twist)| (so it pinches where it turns edge-on), face/back shading with a specular
-// streak, and a soft cast shadow. Optional depth split lets the same ribbon weave in front of and
-// behind other layers (text, envelope).
+// A satin ribbon rendered as a lit twisting band.
+//
+// Geometry: a centre-line spline; along it the band's cross direction rotates around the tangent by
+// a twist angle θ, so its projected width is |cos θ| (it pinches when it turns edge-on).
+// Shading: the surface normal N = −n·sinθ + z·cosθ (n = in-plane normal) is lit by a key light from
+// the upper left (Lambert + a tight Blinn highlight). Because N depends on the path direction too,
+// highlights follow the bends of the fabric, not just the twist. The band is split into three strips
+// across its width with a slight "cup", so each segment has a soft cross-gradient like real satin.
+// The back of the ribbon is a matte, slightly darker material. Thin selvedge lines run along both
+// edges. The cast shadow is configurable: soft and offset for a ribbon in the air, tight for a ribbon
+// lying on the envelope.
 
 export type P = { x: number; y: number };
 
@@ -35,7 +42,6 @@ export const spline = (ctrl: P[], n = 220): P[] => {
   return out;
 };
 
-// Colours are mixed numerically (mixing the "rgb()" output again would not parse).
 type RGB = [number, number, number];
 const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
 const lerp = (A: RGB, B: RGB, t: number): RGB => {
@@ -45,19 +51,51 @@ const lerp = (A: RGB, B: RGB, t: number): RGB => {
 const css = (c: RGB) => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
 export const mix = (a: string, b: string, t: number) => css(lerp(hex(a), hex(b), t));
 
-export const SATIN = { deep: "#7E5D2C", mid: "#C59E5E", light: "#E2C48A", spec: "#FFF4D8" };
+// Satin gold: shadow side, body, lit body, highlight; the back is a duller, darker weave.
+export const SATIN = { deep: "#5A3614", mid: "#C48F4E", light: "#F0D094", spec: "#FFF7E0", back: "#946A3A" };
+
+export type Shadow = { dx: number; dy: number; blur: number; opacity: number };
+export const AIR: Shadow = { dx: 14, dy: 26, blur: 12, opacity: 0.42 };
+export const CONTACT: Shadow = { dx: 3, dy: 5, blur: 2.5, opacity: 0.55 };
+
+const norm3 = (v: number[]) => {
+  const m = Math.hypot(v[0], v[1], v[2]) || 1;
+  return v.map((x) => x / m);
+};
+const L = norm3([-0.3, -0.45, 0.84]); // soft key from the upper left, slightly frontal
+const H = norm3([L[0], L[1], L[2] + 1]);
+
+const shade = (nx: number, ny: number, th: number, cup: number): string => {
+  const s = Math.sin(th);
+  const c = Math.cos(th);
+  // surface normal (perpendicular to the tangent and the twisted cross direction), cupped across the width
+  let N = norm3([-nx * s + nx * c * cup, -ny * s + ny * c * cup, c + s * cup]);
+  const back = N[2] < 0;
+  if (back) N = N.map((v) => -v);
+  const diff = Math.max(0, N[0] * L[0] + N[1] * L[1] + N[2] * L[2]);
+  const nh = Math.max(0, N[0] * H[0] + N[1] * H[1] + N[2] * H[2]);
+  if (back) {
+    let col = lerp(hex(SATIN.deep), hex(SATIN.back), Math.pow(diff, 0.9));
+    col = lerp(col, hex(SATIN.light), Math.pow(nh, 12) * 0.22);
+    return css(col);
+  }
+  let col = lerp(hex(SATIN.deep), hex(SATIN.mid), Math.pow(diff, 0.75));
+  col = lerp(col, hex(SATIN.light), Math.pow(diff, 3) * 0.7);
+  col = lerp(col, hex(SATIN.spec), Math.pow(nh, 36) * 0.9); // long satin sheen
+  return css(col);
+};
 
 type Opts = {
   width: number;
   twist: (u: number) => number; // radians along the ribbon, u in [0,1]
-  from?: number; // visible portion
+  from?: number;
   to?: number;
   depth?: (u: number) => number; // >= 0 front, < 0 back
   layer?: "front" | "back" | "all";
-  colors?: typeof SATIN;
+  shadow?: Shadow | false;
 };
 
-export const RibbonPolys: React.FC<{ path: P[] } & Opts & { shadow?: boolean; id: string }> = ({
+export const RibbonPolys: React.FC<{ path: P[] } & Opts & { id: string }> = ({
   path,
   width,
   twist,
@@ -65,65 +103,95 @@ export const RibbonPolys: React.FC<{ path: P[] } & Opts & { shadow?: boolean; id
   to = 1,
   depth,
   layer = "all",
-  colors = SATIN,
-  shadow = true,
+  shadow = AIR,
   id,
 }) => {
   const n = path.length;
-  const i0 = Math.floor(from * (n - 1));
-  const i1 = Math.ceil(to * (n - 1));
-  const segs: { d: string; fill: string }[] = [];
-  const edge = (i: number) => {
+  const i0 = Math.max(0, Math.floor(from * (n - 1)));
+  const i1 = Math.min(n - 1, Math.ceil(to * (n - 1)));
+  if (i1 - i0 < 1) return null;
+  const fr = (i: number) => {
     const a = path[Math.max(0, i - 1)];
     const b = path[Math.min(n - 1, i + 1)];
     const dx = b.x - a.x;
     const dy = b.y - a.y;
-    const L = Math.hypot(dx, dy) || 1;
+    const l = Math.hypot(dx, dy) || 1;
     const u = i / (n - 1);
-    const c = Math.cos(twist(u));
-    const hw = (width / 2) * Math.max(Math.abs(c), 0.07);
-    return { nx: (-dy / L) * hw, ny: (dx / L) * hw, c, u };
+    const th = twist(u);
+    const hw = (width / 2) * Math.max(Math.abs(Math.cos(th)), 0.06);
+    return { p: path[i], nx: -dy / l, ny: dx / l, th, hw, u };
   };
-  for (let i = Math.max(0, i0); i < Math.min(n - 1, i1); i++) {
-    const A = edge(i);
-    const B = edge(i + 1);
+  const F = Array.from({ length: i1 - i0 + 1 }, (_, k) => fr(i0 + k));
+  const quads: { d: string; g: [number, number, number, number]; stops: string[] }[] = [];
+  const shadows: string[] = [];
+  const edgeA: string[] = [];
+  const edgeB: string[] = [];
+  const CROSS = [-1, -0.5, 0, 0.5, 1];
+  for (let k = 0; k < F.length - 1; k++) {
+    const A = F[k];
+    const B = F[k + 1];
     const u = (A.u + B.u) / 2;
     if (depth && layer !== "all") {
       const front = depth(u) >= 0;
       if ((layer === "front") !== front) continue;
     }
-    const p = path[i];
-    const q = path[i + 1];
-    const c = (A.c + B.c) / 2;
-    const s = Math.abs(c);
-    const sm = Math.min(1, s / 0.55);
-    let rgb = lerp(hex(colors.deep), hex(colors.mid), sm * sm * (3 - 2 * sm));
-    if (s > 0.7) rgb = lerp(rgb, hex(colors.light), (s - 0.7) / 0.3);
-    if (c > 0.97) rgb = lerp(rgb, hex(colors.spec), (c - 0.97) / 0.03); // satin streak on the face
-    if (c < 0) rgb = lerp(rgb, hex(colors.deep), 0.22); // back side is a touch darker
-    const fill = css(rgb);
-    segs.push({
-      d: `M${p.x + A.nx},${p.y + A.ny} L${q.x + B.nx},${q.y + B.ny} L${q.x - B.nx},${q.y - B.ny} L${p.x - A.nx},${p.y - A.ny} Z`,
-      fill,
+    // extend each segment a hair along the tangent so neighbours overlap (no hairline seams)
+    const tx = B.p.x - A.p.x;
+    const ty = B.p.y - A.p.y;
+    const tl = Math.hypot(tx, ty) || 1;
+    const ex = (tx / tl) * 0.8;
+    const ey = (ty / tl) * 0.8;
+    const at = (Fm: typeof A, c: number, e: number) => ({ x: Fm.p.x + Fm.nx * Fm.hw * c + ex * e, y: Fm.p.y + Fm.ny * Fm.hw * c + ey * e });
+    const a0 = at(A, -1, -1);
+    const a1 = at(A, 1, -1);
+    const b0 = at(B, -1, 1);
+    const b1 = at(B, 1, 1);
+    const nx = (A.nx + B.nx) / 2;
+    const ny = (A.ny + B.ny) / 2;
+    const th = (A.th + B.th) / 2;
+    const mx = (A.p.x + B.p.x) / 2;
+    const my = (A.p.y + B.p.y) / 2;
+    const hw = (A.hw + B.hw) / 2;
+    quads.push({
+      d: `M${a0.x},${a0.y} L${b0.x},${b0.y} L${b1.x},${b1.y} L${a1.x},${a1.y} Z`,
+      g: [mx - nx * hw, my - ny * hw, mx + nx * hw, my + ny * hw],
+      stops: CROSS.map((c) => shade(nx, ny, th, c * 0.42)),
     });
+    shadows.push(`M${a0.x},${a0.y} L${b0.x},${b0.y} L${b1.x},${b1.y} L${a1.x},${a1.y} Z`);
+    edgeA.push(`M${a0.x},${a0.y} L${b0.x},${b0.y}`);
+    edgeB.push(`M${a1.x},${a1.y} L${b1.x},${b1.y}`);
   }
   return (
     <>
       {shadow && (
-        <g filter={`url(#${id}-sh)`} opacity={0.38} transform="translate(10 18)">
+        <g opacity={shadow.opacity} transform={`translate(${shadow.dx} ${shadow.dy})`} filter={`url(#${id}-sh)`}>
           <defs>
-            <filter id={`${id}-sh`} x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="9" />
+            <filter id={`${id}-sh`} x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation={shadow.blur} />
             </filter>
           </defs>
-          {segs.map((s, i) => (
-            <path key={i} d={s.d} fill="#160000" />
-          ))}
+          <path d={shadows.join(" ")} fill="#140000" />
         </g>
       )}
-      {segs.map((s, i) => (
-        <path key={i} d={s.d} fill={s.fill} stroke={s.fill} strokeWidth={0.8} strokeLinejoin="round" />
+      <defs>
+        {quads.map((q, i) => (
+          <linearGradient key={i} id={`${id}-g${i}`} gradientUnits="userSpaceOnUse" x1={q.g[0]} y1={q.g[1]} x2={q.g[2]} y2={q.g[3]}>
+            {q.stops.map((c, j) => (
+              <stop key={j} offset={j / (q.stops.length - 1)} stopColor={c} />
+            ))}
+          </linearGradient>
+        ))}
+      </defs>
+      {quads.map((q, i) => (
+        <path key={i} d={q.d} fill={`url(#${id}-g${i})`} />
       ))}
+      <path d={edgeA.join(" ")} stroke="#3E2A0E" strokeWidth={1.1} strokeOpacity={0.4} fill="none" />
+      <path d={edgeB.join(" ")} stroke="#3E2A0E" strokeWidth={1.1} strokeOpacity={0.4} fill="none" />
     </>
   );
 };
+
+// Damped spring 0 → 1 with overshoot, for things that settle (bows, tags, tension).
+export const spring = (t: number, freq = 0.42, decay = 6) => (t <= 0 ? 0 : 1 - Math.exp(-t / decay) * Math.cos(t * freq));
+// Damped oscillation around 0 (swing).
+export const sway = (t: number, amp: number, freq = 0.22, decay = 22) => (t <= 0 ? 0 : amp * Math.exp(-t / decay) * Math.sin(t * freq));
