@@ -45,7 +45,7 @@ export const GiftOfBeauty: React.FC<{ watermark?: boolean }> = ({ watermark = tr
       );
     })}
     {watermark && <Watermark />}
-    <Audio src={staticFile("audio/gift_music.wav")} />
-    <Audio src={staticFile("audio/gift_sfx.wav")} />
+    {/* music + pack SFX, premixed with ducking (audio/mix_gift.py) */}
+    <Audio src={staticFile("audio/gift_mix.wav")} />
   </AbsoluteFill>
 );

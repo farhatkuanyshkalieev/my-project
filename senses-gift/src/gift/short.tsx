@@ -51,7 +51,7 @@ export const GiftShort: React.FC<{ watermark?: boolean }> = ({ watermark = true 
       <FinaleStage c={33} rib={-6} />
     </Sequence>
     {watermark && <Watermark />}
-    <Audio src={staticFile("audio/gift15_music.wav")} />
-    <Audio src={staticFile("audio/gift15_sfx.wav")} />
+    {/* music + pack SFX, premixed with ducking (audio/mix_gift.py) */}
+    <Audio src={staticFile("audio/gift15_mix.wav")} />
   </AbsoluteFill>
 );
