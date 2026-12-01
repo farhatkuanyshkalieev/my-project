@@ -1,4 +1,7 @@
-"""Final audio for «The Gift of Beauty» (29 s) and its 15 s cut: music bed + SFX from the user's pack, mixed.
+"""Final audio for «The Gift of Beauty» (29 s) and its 15 s cut: voiceover + music bed + SFX from the user's pack.
+
+Voiceover phrases are placed on the matching on-screen text / action; under the voice the music dips 5 dB
+and the SFX 3 dB (80 ms attack, 450 ms release), so speech stays clear without pumping.
 
 Philosophy: few sounds, each one on a motivated moment (a transition or a physical action), and each one
 clearly audible. Instead of fixed gains every cue is levelled against the music at that exact moment
@@ -53,6 +56,60 @@ GIFT15 = [
     (11.83, "click", 0.0, 0.0, 1.2, 250, 2.5),          # CTA appears
 ]
 
+# Voiceover: ElevenLabs, voice «Anna — Premium Lifestyle Ads», eleven_v4, one take (audio/vo/takeA.wav) cut
+# into phrases. (start in video s, phrase start in take s, phrase end in take s, tempo)
+VO_TAKE = os.path.join(os.path.dirname(__file__), "vo", "takeA.wav")
+VO29 = [
+    (0.15, 0.04, 2.21, 1.0),    # Не знаешь, что подарить на Новый год?
+    (3.40, 2.55, 4.52, 1.0),    # Подарочный сертификат Сенсес.        (envelope + offer title)
+    (5.75, 4.93, 7.06, 1.0),    # Подари то, что хочется каждой.        (wish line)
+    (8.20, 7.38, 9.71, 1.0),    # Время, посвящённое только себе.       (title over the card)
+    (10.80, 10.11, 10.78, 1.0), # Красоту.                              (ribbon threads the word)
+    (12.10, 11.13, 11.81, 1.0), # Заботу.
+    (13.43, 12.20, 13.10, 1.0), # Удовольствие.
+    (15.05, 13.41, 15.97, 1.0), # Для мамы, для любимой, для подруги.  (tags land)
+    (17.95, 16.26, 17.62, 1.0), # Или для самой себя.                   (gold tag)
+    (19.60, 17.97, 19.52, 1.0), # Это больше, чем подарок.              (into the finale)
+    (21.55, 19.82, 20.83, 1.0), # Подари красоту.                       (slogan)
+    (22.90, 21.18, 22.40, 1.0), # Подари Сенсес.
+    (24.50, 22.74, 24.23, 1.0), # Заказывайте в WhatsApp.               (CTA on screen)
+]
+VO15 = [
+    (0.10, 0.04, 2.21, 1.0),    # Не знаешь, что подарить на Новый год?
+    (2.55, 2.55, 4.52, 1.0),    # Подарочный сертификат Сенсес.
+    (4.85, 7.38, 9.71, 1.0),    # Время, посвящённое только себе.
+    (7.45, 13.41, 15.97, 1.1),  # Для мамы, для любимой, для подруги.  (a touch quicker to keep up with the tags)
+    (10.85, 21.18, 22.40, 1.0), # Подари Сенсес.                        (slogan on screen)
+    (12.45, 22.74, 24.23, 1.0), # Заказывайте в WhatsApp.               (CTA on screen)
+]
+VO_LUFS = -16.5   # speech level (before the master trim)
+VO_DUCK_MUSIC = 5.0
+VO_DUCK_SFX = 3.0
+
+
+def vo_phrase(s0, s1, tempo):
+    import subprocess
+    import tempfile
+    with tempfile.NamedTemporaryFile(suffix=".wav") as f:
+        af = f"atrim={max(0, s0 - 0.04)}:{s1 + 0.09},asetpts=PTS-STARTPTS"
+        if tempo != 1.0:
+            af += f",atempo={tempo}"
+        af += ",highpass=f=75,afade=t=in:d=0.03,areverse,afade=t=in:d=0.06,areverse"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VO_TAKE, "-af", af, "-ar", str(SR), "-ac", "1", f.name], check=True)
+        _, y = wavfile.read(f.name)
+    return y.astype(float) / 32768
+
+
+def smooth(env, att_s, rel_s):
+    att, rel = np.exp(-1 / (att_s * SR)), np.exp(-1 / (rel_s * SR))
+    out = np.zeros_like(env)
+    cur = 0.0
+    for i in range(len(env)):
+        v = env[i]
+        cur = att * cur + (1 - att) * v if v > cur else rel * cur + (1 - rel) * v
+        out[i] = cur
+    return out
+
 
 def rms_db(x):
     return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
@@ -83,7 +140,7 @@ def limiter(x, ceil_db=-1.0, look=0.005, release=0.08):
     return x * g
 
 
-def build(music_name, cues, out_name, ride=None):
+def build(music_name, cues, out_name, ride=None, vo=None):
     sr, m = wavfile.read(os.path.join(AUD, music_name))
     m = m.astype(float).T / 32768
     n = m.shape[1]
@@ -122,18 +179,26 @@ def build(music_name, cues, out_name, ride=None):
             env[start : start + len(e)] = e / (e.max() + 1e-9)
             duck = np.maximum(duck, env * dk)
     sfx = reverb(sfx, 0.12, make_ir(0.9, 6.0, 6500))
-    # duck: 15 ms attack, 300 ms release
-    att, rel_ = np.exp(-1 / (0.015 * SR)), np.exp(-1 / (0.3 * SR))
-    sm = np.zeros(n)
-    cur = 0.0
-    for i in range(n):
-        v = duck[i]
-        cur = att * cur + (1 - att) * v if v > cur else rel_ * cur + (1 - rel_) * v
-        sm[i] = cur
-    mix = m * 10 ** (-sm / 20) + sfx
+    sm = smooth(duck, 0.015, 0.3)  # SFX duck: 15 ms attack, 300 ms release
+    voice = np.zeros(n)
+    vgate = np.zeros(n)
+    if vo:
+        for at, s0, s1, tempo in vo:
+            y = vo_phrase(s0, s1, tempo)
+            # phrases in the take vary by ~8 dB (soft single words vs. the opening question):
+            # bring each 75 % of the way to a common level, keeping a little natural dynamics
+            pm = pyloudnorm.Meter(SR, block_size=0.2)
+            y = y * 10 ** (0.75 * (-25.0 - pm.integrated_loudness(y)) / 20)
+            i = int((at - 0.04) * SR)
+            y = y[: n - i]
+            voice[i : i + len(y)] += y
+            vgate[max(0, i - int(0.12 * SR)) : i + len(y) + int(0.05 * SR)] = 1.0  # duck opens 120 ms early
+        voice *= 10 ** ((VO_LUFS - meter.integrated_loudness(voice[vgate > 0])) / 20)
+    vduck = smooth(vgate, 0.08, 0.45)
+    mix = m * 10 ** (-(sm + VO_DUCK_MUSIC * vduck) / 20) + sfx * 10 ** (-VO_DUCK_SFX * vduck / 20) + voice[None, :]
     if os.environ.get("STEMS"):
         wavfile.write(os.path.join(os.environ["STEMS"], out_name.replace(".wav", "_sfx_stem.wav")), SR, (np.clip(sfx, -1, 1).T * 32767).astype(np.int16))
-    mix *= 10 ** ((bed_lufs - meter.integrated_loudness(mix.T)) / 20)  # same loudness as the bed alone
+    mix *= 10 ** ((bed_lufs - meter.integrated_loudness(mix.T)) / 20)  # same overall loudness as the bed alone
     mix = limiter(mix, -1.0)
     wavfile.write(os.path.join(AUD, out_name), SR, (np.clip(mix, -1, 1).T * 32767).astype(np.int16))
     print(f"{out_name}: bed {bed_lufs:.1f} LUFS → mix {meter.integrated_loudness(mix.T):.1f} LUFS, "
@@ -142,5 +207,5 @@ def build(music_name, cues, out_name, ride=None):
 
 if __name__ == "__main__":
     # the score swells ~5.5 dB at the lift; ride it down 4 dB so the finale lifts without jumping out
-    build("gift_music.wav", GIFT29, "gift_mix.wav", ride=(19.3, 21.0, -4.0))
-    build("gift15_music.wav", GIFT15, "gift15_mix.wav", ride=(8.5, 10.2, -4.0))
+    build("gift_music.wav", GIFT29, "gift_mix.wav", ride=(19.3, 21.0, -2.5), vo=VO29)
+    build("gift15_music.wav", GIFT15, "gift15_mix.wav", ride=(8.5, 10.2, -2.5), vo=VO15)
