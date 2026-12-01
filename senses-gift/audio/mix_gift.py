@@ -5,7 +5,8 @@ clearly audible. Instead of fixed gains every cue is levelled against the music 
 (short-term RMS), so a whoosh in a quiet passage and one at the climax read the same. Under each cue the
 music dips a couple of dB (fast attack, slow release) so the effect sits in front without being loud.
 SFX get a high-pass (no mud against the score), a soft top roll-off (no hiss) and a short shared room.
-The master is brought to the original bed's loudness and peak-limited at -1 dBFS (no clipping).
+The score's final section is ridden down so it does not jump out. The master is brought to the original
+bed's loudness and peak-limited at -1 dBFS (no clipping).
 """
 import os
 import sys
@@ -27,13 +28,14 @@ GIFT29 = [
     (10.77, "whoosh_elec", -1.0, -0.3, 0.95, 300, 2.5), # ribbon threads «КРАСОТУ»
     (12.07, "whoosh_elec", -3.0, 0.05, 1.0, 300, 2.0),  # «ЗАБОТУ» (lighter, same motif)
     (13.40, "whoosh_elec", -1.5, 0.3, 1.05, 300, 2.5),  # «УДОВОЛЬСТВИЕ»
-    (15.50, "bulk5", -5.0, -0.45, 1.0, 400, 1.0),       # tags land — four short paper ticks
-    (16.03, "bulk5", -5.0, -0.15, 1.08, 400, 1.0),
-    (16.70, "bulk5", -5.0, 0.15, 1.16, 400, 1.0),
-    (17.37, "click", -2.0, 0.45, 1.15, 250, 2.0),       # the gold «для себя»
+    # tags land — the same tick for all four (bulk5 = the tick, bulk3 underneath = a little body)
+    (15.50, "bulk5", -0.5, -0.45, 1.0, 350, 2.0), (15.50, "bulk3", -6.0, -0.45, 1.1, 250, 0.0),
+    (16.03, "bulk5", -0.5, -0.15, 1.06, 350, 2.0), (16.03, "bulk3", -6.0, -0.15, 1.15, 250, 0.0),
+    (16.70, "bulk5", -0.5, 0.15, 1.12, 350, 2.0), (16.70, "bulk3", -6.0, 0.15, 1.2, 250, 0.0),
+    (17.37, "bulk5", 0.0, 0.45, 0.94, 350, 2.0), (17.37, "bulk3", -5.0, 0.45, 1.0, 250, 0.0),  # gold «для себя»: a touch lower and fuller
     (17.95, "whoosh", 1.0, 0.0, 0.85, 120, 3.0),        # garland pulled up → finale
-    (21.30, "riser", -3.0, 0.0, 1.0, 150, 0.0),         # builds into the lift (peak lands on 21.3)
-    (21.30, "whoosh_3d", 0.0, 0.0, 1.0, 55, 3.0),       # the lift: bow, product, flecks
+    (21.30, "riser", -5.0, 0.0, 1.0, 150, 0.0),         # builds into the lift (peak lands on 21.3)
+    (21.30, "whoosh_3d", -1.5, 0.0, 1.0, 55, 3.0),       # the lift: bow, product, flecks
     (22.63, "click", 0.0, 0.0, 1.2, 250, 2.5),          # CTA appears
 ]
 
@@ -41,13 +43,13 @@ GIFT15 = [
     (0.05, "whoosh", 1.0, 0.25, 1.08, 140, 3.0),        # question + envelope on frame 0
     (2.03, "click", -1.0, -0.15, 0.85, 200, 2.5),       # bow pulled tight
     (3.90, "whoosh", 1.0, -0.35, 0.8, 120, 3.0),        # untie + sleeve pulled away
-    (7.57, "bulk5", -5.0, -0.45, 1.0, 400, 1.0),        # tags land
-    (7.93, "bulk5", -5.0, -0.15, 1.08, 400, 1.0),
-    (8.30, "bulk5", -5.0, 0.15, 1.16, 400, 1.0),
-    (8.67, "click", -2.0, 0.45, 1.15, 250, 2.0),        # the gold «для себя»
+    (7.57, "bulk5", -0.5, -0.45, 1.0, 350, 2.0), (7.57, "bulk3", -6.0, -0.45, 1.1, 250, 0.0),  # tags land
+    (7.93, "bulk5", -0.5, -0.15, 1.06, 350, 2.0), (7.93, "bulk3", -6.0, -0.15, 1.15, 250, 0.0),
+    (8.30, "bulk5", -0.5, 0.15, 1.12, 350, 2.0), (8.30, "bulk3", -6.0, 0.15, 1.2, 250, 0.0),
+    (8.67, "bulk5", 0.0, 0.45, 0.94, 350, 2.0), (8.67, "bulk3", -5.0, 0.45, 1.0, 250, 0.0),   # gold «для себя»
     (9.13, "whoosh", 1.0, 0.0, 0.85, 120, 3.0),         # garland pulled up → finale
-    (10.50, "riser", -3.0, 0.0, 1.0, 150, 0.0),
-    (10.50, "whoosh_3d", 0.0, 0.0, 1.0, 55, 3.0),       # the lift
+    (10.50, "riser", -5.0, 0.0, 1.0, 150, 0.0),
+    (10.50, "whoosh_3d", -1.5, 0.0, 1.0, 55, 3.0),      # the lift
     (11.83, "click", 0.0, 0.0, 1.2, 250, 2.5),          # CTA appears
 ]
 
@@ -81,12 +83,17 @@ def limiter(x, ceil_db=-1.0, look=0.005, release=0.08):
     return x * g
 
 
-def build(music_name, cues, out_name):
+def build(music_name, cues, out_name, ride=None):
     sr, m = wavfile.read(os.path.join(AUD, music_name))
     m = m.astype(float).T / 32768
     n = m.shape[1]
     meter = pyloudnorm.Meter(SR)
-    bed_lufs = meter.integrated_loudness(m.T)
+    bed_lufs = meter.integrated_loudness(m.T)  # loudness target = the original bed, before the ride
+    if ride:  # (t0, t1, dB): smooth music gain ride, held to the end
+        t0, t1, db = ride
+        tt = np.arange(n) / SR
+        k = np.clip((tt - t0) / (t1 - t0), 0, 1)
+        m = m * 10 ** (db * (0.5 - 0.5 * np.cos(np.pi * k)) / 20)
     sfx = np.zeros_like(m)
     duck = np.zeros(n)
     for t, name, rel, pan, pitch, hp, dk in cues:
@@ -134,5 +141,6 @@ def build(music_name, cues, out_name):
 
 
 if __name__ == "__main__":
-    build("gift_music.wav", GIFT29, "gift_mix.wav")
-    build("gift15_music.wav", GIFT15, "gift15_mix.wav")
+    # the score swells ~5.5 dB at the lift; ride it down 4 dB so the finale lifts without jumping out
+    build("gift_music.wav", GIFT29, "gift_mix.wav", ride=(19.3, 21.0, -4.0))
+    build("gift15_music.wav", GIFT15, "gift15_mix.wav", ride=(8.5, 10.2, -4.0))
