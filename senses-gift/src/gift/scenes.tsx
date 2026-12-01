@@ -168,7 +168,7 @@ export const TopTitle: React.FC<{ l1: string; l2: string; at: number; out?: numb
 const WishLine: React.FC<{ at: number; fade?: [number, number] }> = ({ at, fade }) => {
   const f = useCurrentFrame();
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1142, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, opacity: fade ? ip(f, fade, [1, 0], easeInOut) : 1 }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1232, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, opacity: fade ? ip(f, fade, [1, 0], easeInOut) : 1 }}>
       <Caps text="ПОДАРИ ТО," at={at} size={30} />
       <TrackIn text="ЧТО ХОЧЕТСЯ КАЖДОЙ" at={at + 12} size={50} />
     </div>
