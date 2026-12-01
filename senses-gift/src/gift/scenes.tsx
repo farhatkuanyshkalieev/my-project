@@ -394,9 +394,10 @@ export const TagsStage: React.FC<{ lands: number[]; pull: number; captionAt: num
 export const TagsScene: React.FC = () => <TagsStage lands={[10, 26, 46, 66]} pull={84} captionAt={2} />;
 
 // ───────────────────────── 6. Finale: tension, the last bow, the product, a clear CTA ─────────────────────────
-// Everything that sells sits in the safe area: offer line at the top, product, slogan, CTA pill with
-// WhatsApp + phone, address. Timings are relative to the music climax `c` (local frame).
-const E2 = { x: 140, y: 405, w: 520, h: 520 * 0.66 };
+// Offer line at the top, product, then slogan, CTA pill with WhatsApp + phone and address in the lower
+// part of the frame (by the client's choice the block ends ~120 px below Meta's 35% line, still above
+// the caption / account row of the Reels UI). Timings are relative to the music climax `c` (local frame).
+const E2 = { x: 140, y: 445, w: 520, h: 520 * 0.66 };
 const BX = E2.x + E2.w * 0.17; // clear of the foil logo
 const finPath = (slack: number) =>
   spline(
@@ -424,7 +425,7 @@ export const FinaleStage: React.FC<{ c: number; rib?: number }> = ({ c, rib = 4 
       <div style={{ position: "absolute", left: 0, right: 0, top: SAFE.top + 2, display: "flex", justifyContent: "center" }}>
         <Caps text="ПОДАРОЧНЫЙ СЕРТИФИКАТ" at={10} size={30} />
       </div>
-      <AbsoluteFill style={{ scale: String(cam), transformOrigin: "540px 680px", opacity: ip(l, [0, 16], [0, 1]), translate: `0px ${ip(l, [0, 30], [60, 0], easeOut)}px` }}>
+      <AbsoluteFill style={{ scale: String(cam), transformOrigin: "540px 720px", opacity: ip(l, [0, 16], [0, 1]), translate: `0px ${ip(l, [0, 30], [60, 0], easeOut)}px` }}>
         <div style={{ position: "absolute", left: E2.x, top: E2.y }}>
           <Envelope width={E2.w} sweepAt={c + 12} />
         </div>
@@ -435,12 +436,12 @@ export const FinaleStage: React.FC<{ c: number; rib?: number }> = ({ c, rib = 4 
         <div style={{ position: "absolute", left: BX - 105, top: E2.y - 80 }}>
           <Bow size={210} p={spring(l - (c - 14))} sway={sway(l - (c - 2), 10, 0.25, 18)} />
         </div>
-        <div style={{ position: "absolute", left: 445, top: 615 + ip(l, [0, 30], [40, 0], easeOut), rotate: "3deg" }}>
+        <div style={{ position: "absolute", left: 445, top: 655 + ip(l, [0, 30], [40, 0], easeOut), rotate: "3deg" }}>
           <CertCard width={460} fillAt={-400} />
         </div>
       </AbsoluteFill>
       <GoldFlecks start={c} count={18} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 948, display: "flex", flexDirection: "column", alignItems: "center", gap: 0 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1068, display: "flex", flexDirection: "column", alignItems: "center", gap: 0 }}>
         <TrackIn text="ПОДАРИ КРАСОТУ" at={c + 8} size={60} dur={20} track={0.16} />
         <TrackIn text="ПОДАРИ SENSES" at={c + 22} size={60} dur={20} track={0.16} color={NY.goldLight} />
       </div>
@@ -454,7 +455,7 @@ const CtaBlock: React.FC<{ at: number }> = ({ at }) => {
   const f = useCurrentFrame();
   const a = ip(f, [at, at + 14], [0, 1], easeOut);
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1096, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, opacity: a, translate: `0px ${(1 - a) * 18}px` }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1216, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, opacity: a, translate: `0px ${(1 - a) * 18}px` }}>
       <div
         style={{
           display: "flex",
