@@ -157,12 +157,24 @@ export const OpenStage: React.FC<{ g: number; t: OpenTiming; id: string }> = ({ 
 };
 
 // Two-line headline in the top of the safe area.
-export const TopTitle: React.FC<{ l1: string; l2: string; at: number; out?: number; size?: number }> = ({ l1, l2, at, out, size = 54 }) => (
+export const TopTitle: React.FC<{ l1: string; l2: string; at: number; out?: number; size?: number; sub?: string }> = ({ l1, l2, at, out, size = 54, sub }) => (
   <div style={{ position: "absolute", left: 0, right: 0, top: SAFE.top + 30, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
     <TrackIn text={l1} at={at} size={size} dur={20} out={out} track={0.12} />
     <TrackIn text={l2} at={at + 6} size={size} dur={20} out={out} track={0.12} color={NY.goldLight} />
+    {sub && <SubLine text={sub} at={at + 12} out={out} />}
   </div>
 );
+
+// What the place is, for people who don't know SENSES: a quiet caps line under the offer.
+export const COSMETOLOGY = "КЛИНИКА КОСМЕТОЛОГИИ";
+export const SubLine: React.FC<{ text: string; at: number; out?: number }> = ({ text, at, out }) => {
+  const f = useCurrentFrame();
+  return (
+    <div style={{ marginTop: 10, opacity: out === undefined ? 1 : ip(f, [out, out + 12], [1, 0]) }}>
+      <Caps text={text} at={at} size={28} color={NY.ivory} />
+    </div>
+  );
+};
 
 // «Подари то, что хочется каждой» — sits just above the bottom of the safe area.
 const WishLine: React.FC<{ at: number; fade?: [number, number] }> = ({ at, fade }) => {
@@ -186,7 +198,7 @@ export const EnvelopeScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <OpenStage g={g} t={MAIN_OPEN} id="main" />
-      <TopTitle l1="ПОДАРОЧНЫЙ СЕРТИФИКАТ" l2="SENSES" at={4} />
+      <TopTitle l1="ПОДАРОЧНЫЙ СЕРТИФИКАТ" l2="SENSES" at={4} sub={COSMETOLOGY} />
       <WishLine at={152 - T.envelope[0]} />
     </AbsoluteFill>
   );
@@ -198,7 +210,7 @@ export const CardScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <OpenStage g={g} t={MAIN_OPEN} id="main" />
-      <TopTitle l1="ПОДАРОЧНЫЙ СЕРТИФИКАТ" l2="SENSES" at={4 - (T.card[0] - T.envelope[0])} out={10} />
+      <TopTitle l1="ПОДАРОЧНЫЙ СЕРТИФИКАТ" l2="SENSES" at={4 - (T.card[0] - T.envelope[0])} out={10} sub={COSMETOLOGY} />
       <WishLine at={152 - T.card[0]} fade={[6, 26]} />
       <TopTitle l1="ВРЕМЯ, ПОСВЯЩЁННОЕ" l2="ТОЛЬКО СЕБЕ" at={243 - T.card[0]} out={294 - T.card[0]} />
     </AbsoluteFill>
@@ -210,10 +222,10 @@ export const CardScene: React.FC = () => {
 // safe area and (b) the ribbon can weave exactly: over one letter, under the next. The ribbon is
 // pulled through from left to right while the word tracks in, then leaves; the next word follows
 // on the next accent.
-const WORDS: { w: string; at: number }[] = [
+const WORDS: { w: string; at: number; pre?: string; max?: number }[] = [
   { w: "КРАСОТУ", at: 7 }, // 323 bar
   { w: "ЗАБОТУ", at: 46 }, // 362 strong beat
-  { w: "УДОВОЛЬСТВИЕ", at: 86 }, // 402 bar
+  { w: "РОСКОШИ", at: 86, pre: "ОЩУЩЕНИЕ", max: 165 }, // 402 bar — «подари ощущение роскоши»
 ];
 const SAFE_W = 880; // widest the word may be at rest (incl. tracking and camera push)
 const LS_REST = 0.03;
@@ -221,19 +233,19 @@ const LS_IN = 0.1;
 const CY = 960; // optical centre of the caps
 const RY = (size: number) => CY + size * 0.17; // the ribbon threads the lower third, keeping the tops of the letters legible
 
-const layoutWord = (w: string) => {
+const layoutWord = (w: string, max = 190) => {
   const font = { fontFamily: fonts.title, fontWeight: "600" as const };
   const unit = measureText({ text: w, fontSize: 100, ...font }).width / 100; // width per px of font size
-  const size = Math.min(190, SAFE_W / (1.035 * (unit + LS_REST * (w.length - 1))));
+  const size = Math.min(max, SAFE_W / (1.035 * (unit + LS_REST * (w.length - 1))));
   // advance of each prefix → left edge of each letter (no tracking)
   const x = w.split("").map((_, i) => (i === 0 ? 0 : measureText({ text: w.slice(0, i), fontSize: size, ...font }).width));
   const adv = w.split("").map((_, i) => measureText({ text: w.slice(0, i + 1), fontSize: size, ...font }).width - x[i]);
   return { size, x, adv };
 };
 
-const WordWeave: React.FC<{ w: string; at: number; until: number }> = ({ w, at, until }) => {
+const WordWeave: React.FC<{ w: string; at: number; until: number; pre?: string; max?: number }> = ({ w, at, until, pre, max }) => {
   const f = useCurrentFrame();
-  const { size, x, adv } = layoutWord(w);
+  const { size, x, adv } = layoutWord(w, max);
   const ls = ip(f, [at, at + 26], [LS_IN, LS_REST], easeOut) * size;
   const total = x[x.length - 1] + adv[adv.length - 1] + ls * (w.length - 1);
   const left = 540 - total / 2;
@@ -290,6 +302,11 @@ const WordWeave: React.FC<{ w: string; at: number; until: number }> = ({ w, at, 
     <AbsoluteFill style={{ opacity: outA, translate: `0px ${ip(f, [until, until + 10], [0, -14])}px` }}>
       <AbsoluteFill style={{ scale: String(push) }}>
         {/* letters' shadow sits under the ribbon, so it never darkens the ribbon in blocks */}
+        {pre && (
+          <div style={{ position: "absolute", left: 0, right: 0, top: CY - size * 0.47 - 92, display: "flex", justifyContent: "center" }}>
+            <TrackIn text={pre} at={at - 2} size={70} dur={20} track={0.14} />
+          </div>
+        )}
         {letters(true)}
         {ribbon("back")}
         {letters(false)}
@@ -303,11 +320,12 @@ export const WordsScene: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 760, display: "flex", justifyContent: "center", opacity: ip(f, [130, 140], [1, 0]) }}>
+      {/* the caps step up to make room for the middle tier of «ОЩУЩЕНИЕ РОСКОШИ» */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: ip(f, [WORDS[2].at - 8, WORDS[2].at + 6], [760, 690], easeInOut), display: "flex", justifyContent: "center", opacity: ip(f, [130, 140], [1, 0]) }}>
         <Caps text="ПОДАРИ" at={7} size={30} />
       </div>
       {WORDS.map((w, i) => (
-        <WordWeave key={w.w} w={w.w} at={w.at} until={i < WORDS.length - 1 ? WORDS[i + 1].at - 6 : 130} />
+        <WordWeave key={w.w} w={w.w} at={w.at} pre={w.pre} max={w.max} until={i < WORDS.length - 1 ? WORDS[i + 1].at - 6 : 130} />
       ))}
     </AbsoluteFill>
   );
@@ -397,7 +415,7 @@ export const TagsScene: React.FC = () => <TagsStage lands={[10, 26, 46, 66]} pul
 // Offer line at the top, product, then slogan, CTA pill with WhatsApp + phone and address in the lower
 // part of the frame (by the client's choice the block ends ~120 px below Meta's 35% line, still above
 // the caption / account row of the Reels UI). Timings are relative to the music climax `c` (local frame).
-const E2 = { x: 140, y: 445, w: 520, h: 520 * 0.66 };
+const E2 = { x: 140, y: 465, w: 520, h: 520 * 0.66 };
 const BX = E2.x + E2.w * 0.17; // clear of the foil logo
 const finPath = (slack: number) =>
   spline(
@@ -413,7 +431,7 @@ const finPath = (slack: number) =>
   );
 const FIN_ON = 0.5;
 
-export const FinaleStage: React.FC<{ c: number; rib?: number }> = ({ c, rib = 4 }) => {
+export const FinaleStage: React.FC<{ c: number; rib?: number; pulse?: number }> = ({ c, rib = 4, pulse }) => {
   const l = useCurrentFrame();
   const slack = 100 * (1 - spring(l - (rib + 10), 0.3, 7)); // pulled taut, settles with a small rebound
   const path = finPath(slack);
@@ -423,9 +441,12 @@ export const FinaleStage: React.FC<{ c: number; rib?: number }> = ({ c, rib = 4 
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", left: 0, right: 0, top: SAFE.top + 2, display: "flex", justifyContent: "center" }}>
-        <Caps text="ПОДАРОЧНЫЙ СЕРТИФИКАТ" at={10} size={30} />
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+          <Caps text="ПОДАРОЧНЫЙ СЕРТИФИКАТ" at={10} size={30} />
+          <Caps text={COSMETOLOGY} at={16} size={26} color={NY.ivory} />
+        </div>
       </div>
-      <AbsoluteFill style={{ scale: String(cam), transformOrigin: "540px 720px", opacity: ip(l, [0, 16], [0, 1]), translate: `0px ${ip(l, [0, 30], [60, 0], easeOut)}px` }}>
+      <AbsoluteFill style={{ scale: String(cam), transformOrigin: "540px 740px", opacity: ip(l, [0, 16], [0, 1]), translate: `0px ${ip(l, [0, 30], [60, 0], easeOut)}px` }}>
         <div style={{ position: "absolute", left: E2.x, top: E2.y }}>
           <Envelope width={E2.w} sweepAt={c + 12} />
         </div>
@@ -436,7 +457,7 @@ export const FinaleStage: React.FC<{ c: number; rib?: number }> = ({ c, rib = 4 
         <div style={{ position: "absolute", left: BX - 105, top: E2.y - 80 }}>
           <Bow size={210} p={spring(l - (c - 14))} sway={sway(l - (c - 2), 10, 0.25, 18)} />
         </div>
-        <div style={{ position: "absolute", left: 445, top: 655 + ip(l, [0, 30], [40, 0], easeOut), rotate: "3deg" }}>
+        <div style={{ position: "absolute", left: 445, top: 675 + ip(l, [0, 30], [40, 0], easeOut), rotate: "3deg" }}>
           <CertCard width={460} fillAt={-400} />
         </div>
       </AbsoluteFill>
@@ -445,28 +466,54 @@ export const FinaleStage: React.FC<{ c: number; rib?: number }> = ({ c, rib = 4 
         <TrackIn text="ПОДАРИ КРАСОТУ" at={c + 8} size={60} dur={20} track={0.16} />
         <TrackIn text="ПОДАРИ SENSES" at={c + 22} size={60} dur={20} track={0.16} color={NY.goldLight} />
       </div>
-      <CtaBlock at={c + 40} />
+      <CtaBlock at={c + 40} pulse={pulse} />
     </AbsoluteFill>
   );
 };
 
 // CTA: WhatsApp is the clinic's own order channel (link in their bio). Pill + phone, address below.
-const CtaBlock: React.FC<{ at: number }> = ({ at }) => {
+// When the voice says «Заказывайте в WhatsApp» (`pulse`, local frame, `len` frames long) the pill swells
+// with a soft spring, glows and a light sweep runs across it; afterwards it keeps a slow, calm breath.
+const CtaBlock: React.FC<{ at: number; pulse?: number; len?: number }> = ({ at, pulse, len = 45 }) => {
   const f = useCurrentFrame();
   const a = ip(f, [at, at + 14], [0, 1], easeOut);
+  const p = pulse ?? 1e6;
+  const swell = spring(f - p, 0.3, 6) * (1 - ip(f, [p + len, p + len + 18], [0, 0.6], easeInOut)); // 0 → 1, eases to 0.4 after the phrase
+  const breath = f > p + len ? 0.012 * Math.sin(((f - p - len) / 45) * Math.PI * 2) : 0;
+  const scale = 1 + 0.11 * swell + breath;
+  const glow = Math.max(0, swell) * (0.75 + 0.25 * Math.sin((f - p) * 0.25));
+  const sweep = (t0: number) => ip(f, [t0, t0 + 22], [-0.4, 1.4], easeInOut);
+  const sx = f < p + 24 ? sweep(p) : sweep(p + 26); // two sweeps: on «Заказывайте» and on «WhatsApp»
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 1216, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, opacity: a, translate: `0px ${(1 - a) * 18}px` }}>
       <div
         style={{
+          position: "relative",
+          overflow: "hidden",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           padding: "12px 44px 14px",
           borderRadius: 999,
           background: `linear-gradient(160deg, ${NY.goldLight}, ${NY.gold} 60%, #B8925A)`,
-          boxShadow: "0 14px 30px rgba(10,0,0,0.45)",
+          boxShadow: `0 14px 30px rgba(10,0,0,0.45), 0 0 ${18 + 34 * glow}px ${4 + 8 * glow}px rgba(243,226,184,${0.45 * glow})`,
+          scale: String(scale),
         }}
       >
+        {f >= p && f <= p + 50 && (
+          <div
+            style={{
+              position: "absolute",
+              top: 0,
+              bottom: 0,
+              left: `${sx * 100}%`,
+              width: "38%",
+              translate: "-50% 0",
+              background: "linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,250,235,0.75) 50%, rgba(255,255,255,0) 100%)",
+              pointerEvents: "none",
+            }}
+          />
+        )}
         <div style={{ fontFamily: fonts.sans, fontWeight: 600, fontSize: 24, letterSpacing: "0.16em", color: NY.burgundy }}>ЗАКАЗАТЬ В WHATSAPP</div>
         <div style={{ fontFamily: fonts.sans, fontWeight: 600, fontSize: 38, letterSpacing: "0.04em", color: NY.burgundyDeep, marginTop: 2 }}>+7 777 155 35 35</div>
       </div>
@@ -478,4 +525,4 @@ const CtaBlock: React.FC<{ at: number }> = ({ at }) => {
 };
 
 // 29 s: finale starts on the 560 bar, the bow lands on the 639 climax; end card complete from ~22.6 s.
-export const FinaleScene: React.FC = () => <FinaleStage c={639 - T.finale[0]} />;
+export const FinaleScene: React.FC = () => <FinaleStage c={639 - T.finale[0]} pulse={735 - T.finale[0]} />;

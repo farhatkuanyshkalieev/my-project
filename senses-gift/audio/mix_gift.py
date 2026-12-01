@@ -59,35 +59,37 @@ GIFT15 = [
 # Voiceover: ElevenLabs, voice «Anna — Premium Lifestyle Ads», eleven_v4, one take (audio/vo/takeA.wav) cut
 # into phrases. (start in video s, phrase start in take s, phrase end in take s, tempo)
 VO_TAKE = os.path.join(os.path.dirname(__file__), "vo", "takeA.wav")
+# Client's edits (cosmetology named up front, «Удовольствие» → «Ощущение роскоши») recorded in a second
+# take with the same voice, chosen for the closest pitch/timbre to take A.
+VO_TAKE_C = os.path.join(os.path.dirname(__file__), "vo", "takeC1.wav")
+# (start in video s, phrase start in take s, phrase end in take s, tempo[, take])
 VO29 = [
-    (0.15, 0.04, 2.21, 1.0),    # Не знаешь, что подарить на Новый год?
-    (3.40, 2.55, 4.52, 1.0),    # Подарочный сертификат Сенсес.        (envelope + offer title)
-    (5.75, 4.93, 7.06, 1.0),    # Подари то, что хочется каждой.        (wish line)
-    (8.20, 7.38, 9.71, 1.0),    # Время, посвящённое только себе.       (title over the card)
-    (10.80, 10.11, 10.78, 1.0), # Красоту.                              (ribbon threads the word)
-    (12.10, 11.13, 11.81, 1.0), # Заботу.
-    (13.43, 12.20, 13.10, 1.0), # Удовольствие.
-    (15.05, 13.41, 15.97, 1.0), # Для мамы, для любимой, для подруги.  (tags land)
-    (17.95, 16.26, 17.62, 1.0), # Или для самой себя.                   (gold tag)
-    (19.60, 17.97, 19.52, 1.0), # Это больше, чем подарок.              (into the finale)
-    (21.55, 19.82, 20.83, 1.0), # Подари красоту.                       (slogan)
-    (22.90, 21.18, 22.40, 1.0), # Подари Сенсес.
-    (24.50, 22.74, 24.23, 1.0), # Заказывайте в WhatsApp.               (CTA on screen)
+    (0.15, 0.04, 2.21, 1.0),               # Не знаешь, что подарить на Новый год?
+    (3.40, 0.00, 3.50, 1.0, VO_TAKE_C),    # Подарочный сертификат в клинику косметологии Сенсес.
+    (8.20, 7.38, 9.71, 1.0),               # Время, посвящённое только себе.       (title over the card)
+    (10.80, 3.79, 4.67, 1.0, VO_TAKE_C),   # Красоту.                              (ribbon threads the word)
+    (12.10, 5.08, 5.98, 1.0, VO_TAKE_C),   # Заботу.
+    (13.35, 6.35, 7.90, 1.0, VO_TAKE_C),   # Ощущение роскоши.
+    (15.20, 13.41, 15.97, 1.0),            # Для мамы, для любимой, для подруги.  (tags land)
+    (18.05, 16.26, 17.62, 1.0),            # Или для самой себя.                   (gold tag)
+    (19.70, 17.97, 19.52, 1.0),            # Это больше, чем подарок.              (into the finale)
+    (21.55, 19.82, 20.83, 1.0),            # Подари красоту.                       (slogan)
+    (22.90, 21.18, 22.40, 1.0),            # Подари Сенсес.
+    (24.50, 22.74, 24.23, 1.0),            # Заказывайте в WhatsApp.               (CTA pill pulses)
 ]
 VO15 = [
-    (0.10, 0.04, 2.21, 1.0),    # Не знаешь, что подарить на Новый год?
-    (2.55, 2.55, 4.52, 1.0),    # Подарочный сертификат Сенсес.
-    (4.85, 7.38, 9.71, 1.0),    # Время, посвящённое только себе.
-    (7.45, 13.41, 15.97, 1.1),  # Для мамы, для любимой, для подруги.  (a touch quicker to keep up with the tags)
-    (10.85, 21.18, 22.40, 1.0), # Подари Сенсес.                        (slogan on screen)
-    (12.45, 22.74, 24.23, 1.0), # Заказывайте в WhatsApp.               (CTA on screen)
+    (0.10, 0.04, 2.21, 1.0),               # Не знаешь, что подарить на Новый год?
+    (2.60, 0.00, 3.50, 1.0, VO_TAKE_C),    # Подарочный сертификат в клинику косметологии Сенсес.
+    (7.45, 13.41, 15.97, 1.1),             # Для мамы, для любимой, для подруги.  (a touch quicker to keep up with the tags)
+    (11.25, 21.18, 22.40, 1.0),            # Подари Сенсес.                        (with the «ПОДАРИ SENSES» line)
+    (12.75, 22.74, 24.23, 1.0),            # Заказывайте в WhatsApp.               (CTA pill pulses)
 ]
-VO_LUFS = -16.5   # speech level (before the master trim)
+VO_LUFS = -19.0   # speech level; the music keeps its own level underneath
 VO_DUCK_MUSIC = 5.0
 VO_DUCK_SFX = 3.0
 
 
-def vo_phrase(s0, s1, tempo):
+def vo_phrase(s0, s1, tempo, take=None):
     import subprocess
     import tempfile
     with tempfile.NamedTemporaryFile(suffix=".wav") as f:
@@ -95,7 +97,7 @@ def vo_phrase(s0, s1, tempo):
         if tempo != 1.0:
             af += f",atempo={tempo}"
         af += ",highpass=f=75,afade=t=in:d=0.03,areverse,afade=t=in:d=0.06,areverse"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VO_TAKE, "-af", af, "-ar", str(SR), "-ac", "1", f.name], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", take or VO_TAKE, "-af", af, "-ar", str(SR), "-ac", "1", f.name], check=True)
         _, y = wavfile.read(f.name)
     return y.astype(float) / 32768
 
@@ -140,17 +142,27 @@ def limiter(x, ceil_db=-1.0, look=0.005, release=0.08):
     return x * g
 
 
-def build(music_name, cues, out_name, ride=None, vo=None):
+def build(music_name, cues, out_name, ride=None, vo=None, swells=()):
     sr, m = wavfile.read(os.path.join(AUD, music_name))
     m = m.astype(float).T / 32768
     n = m.shape[1]
     meter = pyloudnorm.Meter(SR)
     bed_lufs = meter.integrated_loudness(m.T)  # loudness target = the original bed, before the ride
+    if vo:  # leveler: under a voiceover the bed should be steady — lift quiet passages (up to +4 dB), slowly
+        w = int(0.8 * SR)
+        st = 10 * np.log10(np.convolve(m.mean(axis=0) ** 2, np.ones(w) / w, "same") + 1e-10) - 0.691  # ~short-term level
+        g = np.clip(0.7 * (-21.0 - st), 0.0, 4.0)
+        g = smooth(smooth(g, 0.5, 0.5)[::-1], 0.5, 0.5)[::-1]  # zero-phase smoothing: no pumping
+        m = m * 10 ** (g / 20)
     if ride:  # (t0, t1, dB): smooth music gain ride, held to the end
         t0, t1, db = ride
         tt = np.arange(n) / SR
         k = np.clip((tt - t0) / (t1 - t0), 0, 1)
         m = m * 10 ** (db * (0.5 - 0.5 * np.cos(np.pi * k)) / 20)
+    for t0, t1, db in swells:  # local lift in a voice-free gap: raised-cosine window over [t0, t1]
+        tt = np.arange(n) / SR
+        k = np.clip((tt - t0) / (t1 - t0), 0, 1)
+        m = m * 10 ** (db * (0.5 - 0.5 * np.cos(2 * np.pi * k)) / 20)
     sfx = np.zeros_like(m)
     duck = np.zeros(n)
     for t, name, rel, pan, pitch, hp, dk in cues:
@@ -183,8 +195,8 @@ def build(music_name, cues, out_name, ride=None, vo=None):
     voice = np.zeros(n)
     vgate = np.zeros(n)
     if vo:
-        for at, s0, s1, tempo in vo:
-            y = vo_phrase(s0, s1, tempo)
+        for at, s0, s1, tempo, *take in vo:
+            y = vo_phrase(s0, s1, tempo, *take)
             # phrases in the take vary by ~8 dB (soft single words vs. the opening question):
             # bring each 75 % of the way to a common level, keeping a little natural dynamics
             pm = pyloudnorm.Meter(SR, block_size=0.2)
@@ -198,7 +210,10 @@ def build(music_name, cues, out_name, ride=None, vo=None):
     mix = m * 10 ** (-(sm + VO_DUCK_MUSIC * vduck) / 20) + sfx * 10 ** (-VO_DUCK_SFX * vduck / 20) + voice[None, :]
     if os.environ.get("STEMS"):
         wavfile.write(os.path.join(os.environ["STEMS"], out_name.replace(".wav", "_sfx_stem.wav")), SR, (np.clip(sfx, -1, 1).T * 32767).astype(np.int16))
-    mix *= 10 ** ((bed_lufs - meter.integrated_loudness(mix.T)) / 20)  # same overall loudness as the bed alone
+    if not vo:
+        mix *= 10 ** ((bed_lufs - meter.integrated_loudness(mix.T)) / 20)  # same overall loudness as the bed alone
+    # with a voiceover the music keeps its own level and the voice sits on top (no global trim, which
+    # would sink every music-only passage); the limiter keeps peaks at -1 dBFS
     mix = limiter(mix, -1.0)
     wavfile.write(os.path.join(AUD, out_name), SR, (np.clip(mix, -1, 1).T * 32767).astype(np.int16))
     print(f"{out_name}: bed {bed_lufs:.1f} LUFS → mix {meter.integrated_loudness(mix.T):.1f} LUFS, "
