@@ -1,0 +1,7 @@
+{
+  "name": "hero-rig",
+  "private": true,
+  "type": "module",
+  "description": "Procedural 2D rig and test-scene renderer for the series hero (code animation, no AI generation)",
+  "dependencies": { "@napi-rs/canvas": "0.1.100" }
+}
