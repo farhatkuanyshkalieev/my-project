@@ -128,7 +128,7 @@ def composite(t):
 # vignette
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2) / math.sqrt(2)
-VIG = (1 - 0.32 * np.clip((r - 0.35) / 0.65, 0, 1) ** 1.6)[..., None].astype(np.float32)
+VIG = (1 - 0.14 * np.clip((r - 0.35) / 0.65, 0, 1) ** 1.6)[..., None].astype(np.float32)
 
 
 def finish(f, t):
@@ -136,7 +136,7 @@ def finish(f, t):
     hl = np.clip(small - 170, 0, None) * 1.4
     hl = cv2.GaussianBlur(hl, (0, 0), 10)
     hl = cv2.resize(hl, (W, H), interpolation=cv2.INTER_LINEAR) * np.float32([0.55, 0.75, 1.0])  # warm glow (BGR)
-    f = 255 - (255 - f) * (255 - np.clip(hl * 0.45, 0, 255)) / 255
+    f = 255 - (255 - f) * (255 - np.clip(hl * 0.35, 0, 255)) / 255
     f *= VIG
     if t < SHOTS[0].get("fadein", 0):
         f *= t / SHOTS[0]["fadein"]

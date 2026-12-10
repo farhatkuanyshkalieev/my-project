@@ -7,9 +7,10 @@ OUT = os.path.join(os.path.dirname(__file__), "shots")
 os.makedirs(OUT, exist_ok=True)
 HANDLE = 0.6  # output-time seconds of handle on each side
 
-GRADE = ("eq=contrast=1.06:saturation={sat}:gamma={ev},"
-         "curves=master='0/0.035 0.3/0.27 0.7/0.71 1/0.93':r='0/0.02 0.5/0.52 1/1':b='0/0.03 0.5/0.47 1/0.91',"
-         "colorbalance=rs=0.02:bs=-0.03:rm=0.04:gm=0.01:bm=-0.045:rh=0.05:gh=0.02:bh=-0.06")
+GRADE = ("eq=contrast=1.03:saturation={sat}:gamma={ev},"
+         "curves=master='0/0.03 0.3/0.315 0.7/0.745 1/0.975':r='0/0.015 0.5/0.515 1/1':b='0/0.02 0.5/0.48 1/0.94',"
+         "colorbalance=rs=0.015:bs=-0.02:rm=0.03:gm=0.008:bm=-0.035:rh=0.035:gh=0.015:bh=-0.04")
+LITE = "eq=saturation=0.95:gamma={ev},colorbalance=rm=0.01:bm=-0.015"
 
 
 def dur(p):
@@ -24,12 +25,16 @@ def render(s):
     tail = max(0.0, min(HANDLE, (srcdur - 0.05 - s["src"]) / sp - d_out))
     a = s["src"] - lead * sp
     length = (lead + d_out + tail) * sp
-    base = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setpts=(PTS-STARTPTS)/{sp},fps={FPS}"
+    base = f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},setpts=(PTS-STARTPTS)/{sp},fps={FPS}"
     trf = f"{OUT}/s{s['i']:02d}.trf"
     pre = ["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{length:.3f}", "-i", s["path"], "-an"]
-    subprocess.run(pre + ["-vf", f"{base},vidstabdetect=shakiness=6:accuracy=9:stepsize=6:result={trf}", "-f", "null", "-"], check=True)
-    vf = f"{base},vidstabtransform=input={trf}:smoothing=14:optzoom=1:interpol=bicubic,"
-    vf += GRADE.format(sat=0.82 * s.get("sat", 1.0), ev=0.96 * s.get("ev", 1.0))
+    if not s.get("nostab"):
+        subprocess.run(pre + ["-vf", f"{base},vidstabdetect=shakiness=6:accuracy=9:stepsize=6:result={trf}", "-f", "null", "-"], check=True)
+    vf = base + ("," if s.get("nostab") else f",vidstabtransform=input={trf}:smoothing=14:optzoom=1:interpol=bicubic,")
+    if s.get("lite"):
+        vf += LITE.format(ev=1.02 * s.get("ev", 1.0))
+    else:
+        vf += GRADE.format(sat=0.86 * s.get("sat", 1.0), ev=1.04 * s.get("ev", 1.0))
     if s.get("bw"):
         vf += ",hue=s=0,curves=master='0/0.04 0.25/0.2 0.75/0.8 1/0.96'"
     out = f"{OUT}/s{s['i']:02d}.mp4"
