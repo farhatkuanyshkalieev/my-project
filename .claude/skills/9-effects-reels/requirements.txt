@@ -1,0 +1,7 @@
+numpy
+pillow
+opencv-python-headless
+rembg[cpu]
+# необязательно, для объёмного LiDAR:
+# torch
+# transformers
