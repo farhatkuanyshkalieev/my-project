@@ -1,0 +1,20 @@
+[project]
+name = "barberbot"
+version = "1.0.0"
+description = "Telegram-бот для барбершопа: запись, напоминания, лист ожидания, возврат клиентов, отчёты и ИИ-чат"
+requires-python = ">=3.11"
+dependencies = [
+    "aiogram>=3.20,<4",
+    "aiosqlite>=0.20",
+    "anthropic>=2.21",
+    "pyyaml>=6",
+    "tzdata",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

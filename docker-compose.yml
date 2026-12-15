@@ -1,0 +1,13 @@
+# Один барбершоп = одна папка с .env, config.yaml и data/.
+# Запуск: docker compose up -d --build
+services:
+  bot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      CONFIG_PATH: /app/config.yaml
+      DB_PATH: /app/data/barberbot.sqlite3
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./data:/app/data
