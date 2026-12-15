@@ -57,6 +57,18 @@ class BookingService:
             return None
         return at(day, h[0], self.cfg.tz), at(day, h[1], self.cfg.tz)
 
+    # ---------- владельцы ----------
+    async def load_owners(self) -> None:
+        """Владельцы из .env плюс те, кто подключился командой /owner (хранятся в базе)."""
+        saved = await self.db.get_meta("owner_ids") or ""
+        self.owner_ids |= {int(x) for x in saved.split(",") if x}
+
+    async def add_owner(self, tg_id: int) -> None:
+        saved = {int(x) for x in (await self.db.get_meta("owner_ids") or "").split(",") if x}
+        saved.add(tg_id)
+        await self.db.set_meta("owner_ids", ",".join(str(x) for x in sorted(saved)))
+        self.owner_ids.add(tg_id)
+
     # ---------- клиенты ----------
     async def touch_client(self, tg_id: int, name: str, username: str | None):
         return await self.db.upsert_client(tg_id, name or "Клиент", username)

@@ -27,6 +27,17 @@ def plural(n: int, one: str, few: str, many: str) -> str:
     return many
 
 
+def mname(cfg: ShopConfig, master_id: str) -> str:
+    """Имя мастера, даже если его уже убрали из config.yaml, а записи остались."""
+    m = cfg.master(master_id)
+    return m.name if m else master_id
+
+
+def sname(cfg: ShopConfig, service_id: str) -> str:
+    s = cfg.service(service_id)
+    return s.name if s else service_id
+
+
 def welcome(cfg: ShopConfig, name: str) -> str:
     return (
         f"Привет, {escape(name)}! 👋\n"
@@ -53,21 +64,20 @@ def info(cfg: ShopConfig) -> str:
 
 
 def summary(cfg: ShopConfig, master_id: str, service_id: str, start: datetime, today: date) -> str:
-    master, service = cfg.master(master_id), cfg.service(service_id)
+    service = cfg.service(service_id)
+    price = f"\n💰 {money(service.price, cfg.currency)} · {service.duration} мин" if service else ""
     return (
-        f"💈 <b>{escape(service.name)}</b>\n"
-        f"👤 Мастер: {escape(master.name)}\n"
-        f"🗓 {when_text(start, today).capitalize()}\n"
-        f"💰 {money(service.price, cfg.currency)} · {service.duration} мин"
+        f"💈 <b>{escape(sname(cfg, service_id))}</b>\n"
+        f"👤 Мастер: {escape(mname(cfg, master_id))}\n"
+        f"🗓 {when_text(start, today).capitalize()}{price}"
     )
 
 
 def booking_line(cfg: ShopConfig, b: Booking, today: date) -> str:
-    master, service = cfg.master(b.master_id), cfg.service(b.service_id)
     start = from_ts(b.start_ts, cfg.tz)
     return (
         f"🗓 <b>{when_text(start, today).capitalize()}</b>\n"
-        f"{escape(service.name if service else b.service_id)} · мастер {escape(master.name if master else b.master_id)}"
+        f"{escape(sname(cfg, b.service_id))} · мастер {escape(mname(cfg, b.master_id))}"
     )
 
 
@@ -99,21 +109,19 @@ def reminder(cfg: ShopConfig, b: Booking, now: datetime) -> str:
             left = f"через {mins} мин"
     else:
         left = when_text(start, now.date())
-    master, service = cfg.master(b.master_id), cfg.service(b.service_id)
     return (
         f"⏰ <b>Напоминание</b>\n\n"
-        f"{left.capitalize()} — {escape(service.name)}, мастер {escape(master.name)} · {hm(start)}\n"
+        f"{left.capitalize()} — {escape(sname(cfg, b.service_id))}, мастер {escape(mname(cfg, b.master_id))} · {hm(start)}\n"
         + (f"📍 {escape(cfg.address)}\n" if cfg.address else "")
         + "\nПодтвердите, пожалуйста, что придёте 👇"
     )
 
 
 def offer(cfg: ShopConfig, name: str, master_id: str, start: datetime, today: date, has_booking: bool) -> str:
-    master = cfg.master(master_id)
     tail = "Перенести вашу запись на это время?" if has_booking else "Хотите занять?"
     return (
         f"🔥 {escape(name)}, освободилось место!\n\n"
-        f"<b>{when_text(start, today).capitalize()}</b>, мастер {escape(master.name)}.\n"
+        f"<b>{when_text(start, today).capitalize()}</b>, мастер {escape(mname(cfg, master_id))}.\n"
         f"{tail} Кто первый нажмёт, того и время."
     )
 
@@ -127,11 +135,10 @@ def offer_stale() -> str:
 
 
 def return_ping(cfg: ShopConfig, name: str, master_id: str, nearest: datetime | None, today: date) -> str:
-    master = cfg.master(master_id)
     when = f" Ближайшее окно: <b>{when_text(nearest, today)}</b>." if nearest else ""
     return (
         f"{escape(name)}, пора освежить стрижку? ✂️\n\n"
-        f"Ваш мастер {escape(master.name)} свободен.{when}\n"
+        f"Ваш мастер {escape(mname(cfg, master_id))} свободен.{when}\n"
         "Записаться можно в один клик 👇"
     )
 
@@ -152,8 +159,8 @@ def staff_cancel(cfg: ShopConfig, b: Booking, today: date) -> str:
 def staff_move(cfg: ShopConfig, old: Booking, new: Booking, today: date) -> str:
     return (
         f"🔁 <b>Перенос</b> ({SOURCE_LABEL.get(new.source, new.source)})\n{escape(new.client_name)}\n"
-        f"Было: {when_text(from_ts(old.start_ts, cfg.tz), today)}, мастер {escape(cfg.master(old.master_id).name)}\n"
-        f"Стало: {when_text(from_ts(new.start_ts, cfg.tz), today)}, мастер {escape(cfg.master(new.master_id).name)}"
+        f"Было: {when_text(from_ts(old.start_ts, cfg.tz), today)}, мастер {escape(mname(cfg, old.master_id))}\n"
+        f"Стало: {when_text(from_ts(new.start_ts, cfg.tz), today)}, мастер {escape(mname(cfg, new.master_id))}"
     )
 
 

@@ -113,7 +113,7 @@ async def h(env):
     bot = Bot("42:TEST", session=session, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     svc.notifier = TelegramNotifier(bot)  # уведомления тоже идут через «Telegram»
     ai = FakeAI()
-    dp = build_dispatcher(svc, ai)
+    dp = build_dispatcher(svc, ai, owner_code="c0de1234")
     yield Harness(svc, dp, bot, session, ai)
     for r in ROUTERS:  # роутеры модульные: отцепляем, чтобы следующий тест мог подключить их снова
         r._parent_router = None
@@ -236,3 +236,14 @@ async def test_admin_panel_and_manual_booking(h):
 async def test_id_command(h):
     await h.text(USER, "/id")
     assert f"<code>{USER}</code>" in h.last_text()
+
+
+async def test_owner_claim_by_code(h):
+    await h.text(555, "/owner wrong")
+    assert "Неверный код" in h.last_text() and 555 not in h.svc.owner_ids
+    await h.text(555, "/owner c0de1234")
+    assert "владелец" in h.last_text() and 555 in h.svc.owner_ids
+    # сохраняется в базе и переживает перезапуск
+    h.svc.owner_ids = {1}
+    await h.svc.load_owners()
+    assert 555 in h.svc.owner_ids

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import secrets
+
 from aiogram import F, Router
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.fsm.context import FSMContext
@@ -56,6 +58,21 @@ async def cmd_id(message: Message):
     await message.answer(
         f"Ваш Telegram ID: <code>{message.from_user.id}</code>\n\n"
         "Его вписывают в .env (OWNER_IDS) для владельца или в config.yaml (telegram_id) для мастера."
+    )
+
+
+@router.message(Command("owner"))
+async def cmd_owner(message: Message, command: CommandObject, svc: BookingService, owner_code: str = ""):
+    """Подключение владельца прямо из Telegram по коду из .env (OWNER_CODE)."""
+    code = (command.args or "").strip()
+    if not owner_code or not code or not secrets.compare_digest(code, owner_code):
+        await message.answer("Неверный код. Код владельца выдаёт мастер настройки (строка OWNER_CODE в .env).")
+        return
+    await svc.add_owner(message.from_user.id)
+    await message.answer(
+        "✅ Вы подключены как владелец. Теперь вам доступна кнопка «⚙️ Управление», "
+        "будут приходить уведомления о записях и ежедневный отчёт.",
+        reply_markup=main_menu(True),
     )
 
 

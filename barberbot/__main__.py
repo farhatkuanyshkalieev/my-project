@@ -70,8 +70,8 @@ class ClientMiddleware(BaseMiddleware):
 ROUTERS = [admin.router, admin.master_router, client.router, booking.router, ai_chat.router]
 
 
-def build_dispatcher(svc: BookingService, ai: IntentParser | None) -> Dispatcher:
-    dp = Dispatcher(storage=MemoryStorage(), svc=svc, ai=ai)
+def build_dispatcher(svc: BookingService, ai: IntentParser | None, owner_code: str = "") -> Dispatcher:
+    dp = Dispatcher(storage=MemoryStorage(), svc=svc, ai=ai, owner_code=owner_code)
     dp.message.outer_middleware(ClientMiddleware(svc))
     dp.callback_query.outer_middleware(ClientMiddleware(svc))
     dp.include_routers(*ROUTERS)
@@ -95,17 +95,20 @@ async def main() -> None:
     except (ConfigError, FileNotFoundError) as e:
         log.error("Ошибка настройки: %s", e)
         sys.exit(1)
-    if not settings.owner_ids:
-        log.warning("OWNER_IDS не задан: отчёты и панель управления никому не придут")
-
     db = await Database.open(settings.db_path)
     bot = Bot(settings.bot_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     svc = BookingService(db, cfg, TelegramNotifier(bot), settings.owner_ids)
+    await svc.load_owners()
+    if not svc.owner_ids:
+        if settings.owner_code:
+            log.warning("Владелец не подключён: отправьте боту /owner %s", settings.owner_code)
+        else:
+            log.warning("OWNER_IDS не задан: отчёты и панель управления никому не придут")
     ai = IntentParser(cfg, model=settings.ai_model) if settings.ai_enabled else None
     log.info("Барбершоп «%s»: мастеров %d, услуг %d. ИИ-чат: %s",
              cfg.name, len(cfg.masters), len(cfg.services), settings.ai_model if ai else "выключен")
 
-    dp = build_dispatcher(svc, ai)
+    dp = build_dispatcher(svc, ai, settings.owner_code)
     task: asyncio.Task | None = None
     try:
         await bot.set_my_commands([

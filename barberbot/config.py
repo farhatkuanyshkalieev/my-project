@@ -213,12 +213,13 @@ class Settings:
     config_path: str
     ai_model: str
     ai_enabled: bool
+    owner_code: str = ""
 
     @classmethod
     def from_env(cls) -> "Settings":
         _load_dotenv()
         # Блокнот Windows и docker compose могут оставить в значениях \r и пробелы: чистим
-        for key in ("BOT_TOKEN", "OWNER_IDS", "ANTHROPIC_API_KEY", "AI_MODEL", "AI_ENABLED", "CONFIG_PATH", "DB_PATH"):
+        for key in ("BOT_TOKEN", "OWNER_IDS", "OWNER_CODE", "ANTHROPIC_API_KEY", "AI_MODEL", "AI_ENABLED", "CONFIG_PATH", "DB_PATH"):
             if key in os.environ:
                 os.environ[key] = os.environ[key].strip().strip('"').strip("'")
         token = os.environ.get("BOT_TOKEN", "").strip()
@@ -234,6 +235,7 @@ class Settings:
             config_path=os.environ.get("CONFIG_PATH", "config.yaml"),
             ai_model=os.environ.get("AI_MODEL", "claude-opus-5-5"),
             ai_enabled=has_key if ai_flag == "auto" else ai_flag in {"1", "true", "yes", "on"},
+            owner_code=os.environ.get("OWNER_CODE", "").strip(),
         )
 
 

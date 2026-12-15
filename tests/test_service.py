@@ -190,3 +190,13 @@ def test_config_validation():
     bad = {**CONFIG, "working_hours": {"mon": "21:00-10:00"}}
     with pytest.raises(ConfigError):
         parse_config(bad)
+
+
+async def test_reminder_survives_removed_master(env, cfg):
+    """Мастера убрали из config.yaml, а запись к нему осталась: напоминание всё равно уходит."""
+    svc, notifier, clock = env
+    await book(svc, 101, "islam", "haircut", t(cfg, FRI, 18))
+    svc.cfg = parse_config({**CONFIG, "masters": [m for m in CONFIG["masters"] if m["id"] != "islam"]})
+    clock.value = t(cfg, FRI, 16, 1)
+    assert await svc.send_reminders() == 1
+    assert "мастер islam" in notifier.to(101)[-1]
