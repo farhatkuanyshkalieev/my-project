@@ -190,8 +190,19 @@ def parse_config(data: dict) -> ShopConfig:
 
 
 def load_config(path: str | Path) -> ShopConfig:
-    with open(path, encoding="utf-8") as f:
-        return parse_config(yaml.safe_load(f) or {})
+    if not Path(path).exists():
+        raise ConfigError(f"Не найден файл {path}. Скопируйте config.example.yaml в config.yaml")
+    with open(path, encoding="utf-8-sig") as f:
+        try:
+            data = yaml.safe_load(f) or {}
+        except yaml.YAMLError as e:
+            mark = getattr(e, "problem_mark", None)
+            where = f" (строка {mark.line + 1})" if mark else ""
+            raise ConfigError(
+                f"{path}: ошибка в оформлении{where}. Проверьте отступы (только пробелы, без Tab) "
+                "и возьмите в кавычки текст, где есть двоеточие"
+            ) from e
+    return parse_config(data)
 
 
 @dataclass
@@ -206,6 +217,10 @@ class Settings:
     @classmethod
     def from_env(cls) -> "Settings":
         _load_dotenv()
+        # Блокнот Windows и docker compose могут оставить в значениях \r и пробелы: чистим
+        for key in ("BOT_TOKEN", "OWNER_IDS", "ANTHROPIC_API_KEY", "AI_MODEL", "AI_ENABLED", "CONFIG_PATH", "DB_PATH"):
+            if key in os.environ:
+                os.environ[key] = os.environ[key].strip().strip('"').strip("'")
         token = os.environ.get("BOT_TOKEN", "").strip()
         if not token:
             raise ConfigError("Не задан BOT_TOKEN (возьмите у @BotFather и положите в .env)")
@@ -227,7 +242,7 @@ def _load_dotenv(path: str = ".env") -> None:
     p = Path(path)
     if not p.exists():
         return
-    for line in p.read_text(encoding="utf-8").splitlines():
+    for line in p.read_text(encoding="utf-8-sig").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue

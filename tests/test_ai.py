@@ -68,3 +68,26 @@ def test_example_config_loads():
     cfg = load_config("config.example.yaml")
     assert len(cfg.masters) == 3 and cfg.master("timur").hours[6] is None
     assert cfg.master("islam").hours[0] is None and not cfg.master("timur").does("combo")
+
+
+def test_broken_yaml_gives_clear_error(tmp_path):
+    from barberbot.config import ConfigError
+
+    bad = tmp_path / "config.yaml"
+    bad.write_text("shop:\n  name: X\n\tbad: tab\n", encoding="utf-8")
+    with pytest.raises(ConfigError, match="строка 3"):
+        load_config(bad)
+
+
+def test_env_from_windows_notepad(tmp_path, monkeypatch):
+    """BOM в начале файла и переводы строк Windows не должны ломать токен."""
+    from barberbot.config import Settings
+
+    for k in ("BOT_TOKEN", "OWNER_IDS", "ANTHROPIC_API_KEY", "AI_ENABLED"):
+        monkeypatch.delenv(k, raising=False)
+    (tmp_path / ".env").write_bytes("﻿BOT_TOKEN=123:abc\r\nOWNER_IDS=5, 6\r\nANTHROPIC_API_KEY=sk-ant-x \r\n".encode())
+    monkeypatch.chdir(tmp_path)
+    s = Settings.from_env()
+    assert s.bot_token == "123:abc" and s.owner_ids == {5, 6} and s.ai_enabled
+    import os
+    assert os.environ["ANTHROPIC_API_KEY"] == "sk-ant-x"

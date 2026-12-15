@@ -231,3 +231,8 @@ async def test_admin_panel_and_manual_booking(h):
     await h.text(OWNER, BTN_ADMIN)
     await h.click(OWNER, "Отчёт")
     assert "Отчёт за день" in h.last_text()
+
+
+async def test_id_command(h):
+    await h.text(USER, "/id")
+    assert f"<code>{USER}</code>" in h.last_text()

@@ -3,6 +3,8 @@
 Бот закрывает пустые окна в расписании и экономит время администратора.
 Для каждого барбершопа настраивается двумя файлами: `config.yaml` (мастера, услуги, часы) и `.env` (токены).
 
+> 👉 **Пошаговая инструкция для запуска с нуля, без опыта программирования: [ИНСТРУКЦИЯ.md](ИНСТРУКЦИЯ.md)**
+
 ## Что умеет
 
 | # | Функция | Как работает |
@@ -24,14 +26,14 @@
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -r requirements.txt
 cp .env.example .env               # вписать BOT_TOKEN и OWNER_IDS
 cp config.example.yaml config.yaml # вписать мастеров, услуги, часы
 python -m barberbot
 ```
 
 1. **BOT_TOKEN**: создайте бота у [@BotFather](https://t.me/BotFather) (`/newbot`).
-2. **OWNER_IDS**: ваш Telegram ID (узнать у [@userinfobot](https://t.me/userinfobot)). Можно несколько через запятую.
+2. **OWNER_IDS**: ваш Telegram ID: запустите бота и отправьте ему `/id`. Можно несколько через запятую.
 3. **ANTHROPIC_API_KEY** (для ИИ-чата): ключ на [console.anthropic.com](https://console.anthropic.com). Без ключа бот полностью работает на кнопках, просто без понимания свободного текста.
 
 ## Запуск на сервере (Docker)
@@ -86,7 +88,8 @@ docker compose logs -f        # посмотреть, что бот запуст
 ## Разработка
 
 ```bash
-pytest          # 25 тестов: слоты, лист ожидания, напоминания, отчёт, ИИ, сквозные сценарии через aiogram
+pip install -e ".[dev]"
+pytest          # 28 тестов: слоты, лист ожидания, напоминания, отчёт, ИИ, сквозные сценарии через aiogram
 ```
 
 Структура:

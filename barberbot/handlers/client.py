@@ -50,6 +50,15 @@ async def cmd_info(message: Message, svc: BookingService):
     await message.answer(texts.info(svc.cfg))
 
 
+@router.message(Command("id"))
+async def cmd_id(message: Message):
+    """Помогает при настройке: владелец и мастера узнают свой Telegram ID прямо в боте."""
+    await message.answer(
+        f"Ваш Telegram ID: <code>{message.from_user.id}</code>\n\n"
+        "Его вписывают в .env (OWNER_IDS) для владельца или в config.yaml (telegram_id) для мастера."
+    )
+
+
 @router.message(Command("help"))
 async def cmd_help(message: Message):
     await message.answer(
