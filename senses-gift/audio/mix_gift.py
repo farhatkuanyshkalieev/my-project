@@ -84,6 +84,41 @@ VO15 = [
     (11.25, 21.18, 22.40, 1.0),            # Подари Сенсес.                        (with the «ПОДАРИ SENSES» line)
     (12.75, 22.74, 24.23, 1.0),            # Заказывайте в WhatsApp.               (CTA pill pulses)
 ]
+# MONKE barbershop (30 s): ElevenLabs «Maxim — Premium Baritone», eleven_v4, one take.
+MONKE_TAKE = os.path.join(os.path.dirname(__file__), "vo", "monke", "takeA.wav")
+MONKE = [
+    (0.10, "bulk5", -5.0, 0.0, 0.9, 400, 1.5),          # the neon Santa switches on
+    (0.27, "whoosh", 0.0, 0.25, 1.08, 140, 3.0),        # question tracks in, ribbon starts to draw
+    (2.80, "bulk5", -7.0, 0.0, 0.8, 400, 0.0),          # neon switches off
+    (3.33, "whoosh_elec", -1.0, 0.0, 0.9, 300, 2.5),    # the sleeve rises: the offer appears
+    (4.97, "click", -1.0, -0.15, 0.85, 200, 2.5),       # bow pulled tight
+    (7.60, "whoosh", 1.0, -0.35, 0.8, 120, 3.0),        # untie + sleeve pulled away
+    (11.20, "whoosh_elec", -1.0, -0.3, 0.95, 300, 2.5), # ribbon threads «СТРИЖКА»
+    (12.80, "whoosh_elec", -3.0, 0.05, 1.0, 300, 2.0),  # «ОФОРМЛЕНИЕ БОРОДЫ»
+    (14.40, "whoosh_elec", -1.5, 0.3, 1.05, 300, 2.5),  # «УХОД ЗА ЛИЦОМ»
+    (16.63, "bulk5", -0.5, -0.45, 1.0, 350, 2.0), (16.63, "bulk3", -6.0, -0.45, 1.1, 250, 0.0),  # tags land
+    (17.27, "bulk5", -0.5, -0.15, 1.06, 350, 2.0), (17.27, "bulk3", -6.0, -0.15, 1.15, 250, 0.0),
+    (18.00, "bulk5", -0.5, 0.15, 1.12, 350, 2.0), (18.00, "bulk3", -6.0, 0.15, 1.2, 250, 0.0),
+    (19.07, "bulk5", 0.0, 0.45, 0.94, 350, 2.0), (19.07, "bulk3", -5.0, 0.45, 1.0, 250, 0.0),   # red «любимого»
+    (19.87, "whoosh", 1.0, 0.0, 0.85, 120, 3.0),        # garland pulled up → finale
+    (22.00, "riser", -5.0, 0.0, 1.0, 150, 0.0),         # builds into the lift
+    (22.00, "whoosh_3d", -1.5, 0.0, 1.0, 55, 3.0),      # the lift: bow, product
+    (24.93, "click", 0.0, 0.0, 1.2, 250, 2.5),          # CTA pills appear
+]
+VO_MONKE = [
+    (0.15, 0.10, 2.42, 1.0, MONKE_TAKE),    # Не знаешь, что подарить ему на Новый год?
+    (3.45, 2.91, 5.56, 1.0, MONKE_TAKE),    # Подарочный сертификат в барбершоп Монки.
+    (7.70, 6.05, 8.80, 1.0, MONKE_TAKE),    # Стильный подарок для настоящего мужчины.
+    (11.20, 9.10, 9.84, 1.0, MONKE_TAKE),   # Стрижка.
+    (12.80, 10.20, 11.36, 1.0, MONKE_TAKE), # Оформление бороды.
+    (14.40, 11.67, 12.72, 1.0, MONKE_TAKE), # Уход за лицом.
+    (16.30, 13.02, 15.26, 1.0, MONKE_TAKE), # Для папы, брата, друга.   (each tag lands on its word)
+    (18.75, 15.51, 16.42, 1.0, MONKE_TAKE), # И для любимого.
+    (20.60, 16.83, 18.21, 1.0, MONKE_TAKE), # Три филиала по городу.
+    (22.40, 18.47, 19.41, 1.0, MONKE_TAKE), # Подари стиль.
+    (23.60, 19.67, 20.85, 1.0, MONKE_TAKE), # Подари Монки.
+    (25.20, 21.16, 24.40, 1.0, MONKE_TAKE), # Чтобы приобрести, пишите в Инстаграм или в Ватсап.
+]
 VO_LUFS = -19.0   # speech level; the music keeps its own level underneath
 VO_DUCK_MUSIC = 5.0
 VO_DUCK_SFX = 3.0
@@ -221,6 +256,9 @@ def build(music_name, cues, out_name, ride=None, vo=None, swells=()):
 
 
 if __name__ == "__main__":
+    if "monke" in sys.argv[1:]:
+        build("monke_music.wav", MONKE, "monke_mix.wav", vo=VO_MONKE)
+        sys.exit()
     # the score swells ~5.5 dB at the lift; ride it down 4 dB so the finale lifts without jumping out
     build("gift_music.wav", GIFT29, "gift_mix.wav", ride=(19.3, 21.0, -2.5), vo=VO29)
     build("gift15_music.wav", GIFT15, "gift15_mix.wav", ride=(8.5, 10.2, -2.5), vo=VO15)

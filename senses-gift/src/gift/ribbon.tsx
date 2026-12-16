@@ -52,7 +52,10 @@ const css = (c: RGB) => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.roun
 export const mix = (a: string, b: string, t: number) => css(lerp(hex(a), hex(b), t));
 
 // Satin gold: shadow side, body, lit body, highlight; the back is a duller, darker weave.
-export const SATIN = { deep: "#5A3614", mid: "#C48F4E", light: "#F0D094", spec: "#FFF7E0", back: "#946A3A" };
+export type Satin = { deep: string; mid: string; light: string; spec: string; back: string; under: string; edge: string };
+export const SATIN: Satin = { deep: "#5A3614", mid: "#C48F4E", light: "#F0D094", spec: "#FFF7E0", back: "#946A3A", under: "#3A2408", edge: "#3E2A0E" };
+// MONKE barbershop: red satin, as on their certificate.
+export const SATIN_RED: Satin = { deep: "#3E0007", mid: "#C3121F", light: "#FF4B4F", spec: "#FFE3DF", back: "#8C0B14", under: "#2A0004", edge: "#3A0006" };
 
 export type Shadow = { dx: number; dy: number; blur: number; opacity: number };
 export const AIR: Shadow = { dx: 14, dy: 26, blur: 12, opacity: 0.42 };
@@ -65,7 +68,7 @@ const norm3 = (v: number[]) => {
 const L = norm3([-0.3, -0.45, 0.84]); // soft key from the upper left, slightly frontal
 const H = norm3([L[0], L[1], L[2] + 1]);
 
-const shade = (nx: number, ny: number, th: number, cup: number): string => {
+const shade = (nx: number, ny: number, th: number, cup: number, S: Satin = SATIN): string => {
   const s = Math.sin(th);
   const c = Math.cos(th);
   // surface normal (perpendicular to the tangent and the twisted cross direction), cupped across the width
@@ -75,13 +78,13 @@ const shade = (nx: number, ny: number, th: number, cup: number): string => {
   const diff = Math.max(0, N[0] * L[0] + N[1] * L[1] + N[2] * L[2]);
   const nh = Math.max(0, N[0] * H[0] + N[1] * H[1] + N[2] * H[2]);
   if (back) {
-    let col = lerp(hex(SATIN.deep), hex(SATIN.back), Math.pow(diff, 0.9));
-    col = lerp(col, hex(SATIN.light), Math.pow(nh, 12) * 0.22);
+    let col = lerp(hex(S.deep), hex(S.back), Math.pow(diff, 0.9));
+    col = lerp(col, hex(S.light), Math.pow(nh, 12) * 0.22);
     return css(col);
   }
-  let col = lerp(hex(SATIN.deep), hex(SATIN.mid), Math.pow(diff, 0.75));
-  col = lerp(col, hex(SATIN.light), Math.pow(diff, 3) * 0.7);
-  col = lerp(col, hex(SATIN.spec), Math.pow(nh, 36) * 0.9); // long satin sheen
+  let col = lerp(hex(S.deep), hex(S.mid), Math.pow(diff, 0.75));
+  col = lerp(col, hex(S.light), Math.pow(diff, 3) * 0.7);
+  col = lerp(col, hex(S.spec), Math.pow(nh, 36) * 0.9); // long satin sheen
   return css(col);
 };
 
@@ -94,6 +97,7 @@ type Opts = {
   layer?: "front" | "back" | "all";
   shadow?: Shadow | false;
   paint?: "both" | "shadow" | "ribbon"; // split shadow and fabric into separate layers (for weaving)
+  satin?: Satin;
 };
 
 export const RibbonPolys: React.FC<{ path: P[] } & Opts & { id: string }> = ({
@@ -106,6 +110,7 @@ export const RibbonPolys: React.FC<{ path: P[] } & Opts & { id: string }> = ({
   layer = "all",
   shadow = AIR,
   paint = "both",
+  satin = SATIN,
   id,
 }) => {
   const n = path.length;
@@ -159,7 +164,7 @@ export const RibbonPolys: React.FC<{ path: P[] } & Opts & { id: string }> = ({
     quads.push({
       d: `M${a0.x},${a0.y} L${b0.x},${b0.y} L${b1.x},${b1.y} L${a1.x},${a1.y} Z`,
       g: [mx - nx * hw, my - ny * hw, mx + nx * hw, my + ny * hw],
-      stops: CROSS.map((c) => shade(nx, ny, th, c * 0.42)),
+      stops: CROSS.map((c) => shade(nx, ny, th, c * 0.42, satin)),
     });
     shadows.push(`M${a0.x},${a0.y} L${b0.x},${b0.y} L${b1.x},${b1.y} L${a1.x},${a1.y} Z`);
     edgeA.push(`M${a0.x},${a0.y} L${b0.x},${b0.y}`);
@@ -180,7 +185,7 @@ export const RibbonPolys: React.FC<{ path: P[] } & Opts & { id: string }> = ({
       {paint !== "shadow" && (
       <>
       {/* thickness: a darker under-edge peeking out below the face, like the cut edge of satin */}
-      <path d={shadows.join(" ")} fill="#3A2408" transform="translate(0 2.2)" />
+      <path d={shadows.join(" ")} fill={satin.under} transform="translate(0 2.2)" />
       <defs>
         {quads.map((q, i) => (
           <linearGradient key={i} id={`${id}-g${i}`} gradientUnits="userSpaceOnUse" x1={q.g[0]} y1={q.g[1]} x2={q.g[2]} y2={q.g[3]}>
@@ -193,8 +198,8 @@ export const RibbonPolys: React.FC<{ path: P[] } & Opts & { id: string }> = ({
       {quads.map((q, i) => (
         <path key={i} d={q.d} fill={`url(#${id}-g${i})`} />
       ))}
-      <path d={edgeA.join(" ")} stroke="#3E2A0E" strokeWidth={1} strokeOpacity={0.3} fill="none" />
-      <path d={edgeB.join(" ")} stroke="#3E2A0E" strokeWidth={1} strokeOpacity={0.3} fill="none" />
+      <path d={edgeA.join(" ")} stroke={satin.edge} strokeWidth={1} strokeOpacity={0.3} fill="none" />
+      <path d={edgeB.join(" ")} stroke={satin.edge} strokeWidth={1} strokeOpacity={0.3} fill="none" />
       </>
       )}
     </>
