@@ -1,0 +1,60 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+/*FONTS*/
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#c99a12}
+.st{position:relative;width:1080px;height:1920px;overflow:hidden}
+.bg{position:absolute;inset:0;background-size:1080px auto;background-repeat:no-repeat}
+.bgu{filter:blur(6px);background-position:center top}
+.bgs{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--m));}
+.grain{position:absolute;inset:0;opacity:.22;mix-blend-mode:overlay}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(255,230,120,.0) 40%,rgba(90,55,0,.35) 100%)}
+.topshade{position:absolute;left:0;right:0;top:0;height:900px;background:linear-gradient(180deg,rgba(120,80,0,.18),rgba(0,0,0,0))}
+.logo{position:absolute;top:60px;left:50%;transform:translateX(-50%);width:135px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.head{position:absolute;left:60px;right:60px;top:250px}
+.l{display:block;white-space:nowrap;line-height:1;font-variant-numeric:lining-nums}
+.l1{font-family:Roman;font-weight:700;color:#fff;font-size:168px;letter-spacing:4px;text-align:center;
+  text-shadow:1.5px 0 0 #fff,-1.5px 0 0 #fff,0 1.5px 0 #fff,0 -1px 0 #fff,0 4px 0 #c9c2b4,0 7px 0 #8f887b,0 14px 18px rgba(40,20,0,.55)}
+.l2{font-family:Accent;font-weight:900;color:#5b0e12;font-size:230px;text-align:right;margin-top:-18px;padding-right:20px;
+  text-shadow:0 4px 0 #3a0508,0 10px 20px rgba(60,10,0,.45),0 0 40px rgba(255,214,90,.55),0 0 90px rgba(255,200,60,.35)}
+.l3{font-family:Script;color:#fff;font-size:150px;text-align:left;margin-top:-62px;padding-left:10px;transform:rotate(-4deg);transform-origin:left;
+  text-shadow:0 5px 14px rgba(40,20,0,.55);position:relative;z-index:2}
+.l4{font-family:Roman;font-weight:700;font-size:186px;text-align:center;margin-top:-20px;letter-spacing:2px;position:relative}
+.l4 .fill{background:linear-gradient(180deg,#fffbe0 0%,#fff27a 28%,#ffd400 55%,#e9a800 80%,#c98400 100%);-webkit-background-clip:text;background-clip:text;color:transparent;position:relative;z-index:2}
+.l4 .sh{position:absolute;left:0;right:0;top:0;color:#5e3a00;z-index:0;transform:translate(0,10px);text-shadow:2px 0 #5e3a00,-2px 0 #5e3a00,0 10px 18px rgba(40,20,0,.6)}
+.l4 .bd{position:absolute;left:0;right:0;top:0;color:#d99a00;z-index:1;text-shadow:2px 0 #d99a00,-2px 0 #d99a00,0 2px #e8b000,0 -2px #fff0a0}
+.info{position:absolute;left:50%;transform:translateX(-50%);bottom:390px;background:rgba(20,18,16,.86);border-left:8px solid #F5BE14;padding:22px 34px;
+  font-family:Osw;font-weight:600;color:#F3EFE4;font-size:40px;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.info b{color:#F5BE14;font-weight:600}
+.info small{display:block;font-size:28px;letter-spacing:5px;color:#F5BE14;margin-bottom:6px}
+.handle{position:absolute;left:0;right:0;bottom:270px;text-align:center;font-family:Roman;font-weight:700;font-size:76px;letter-spacing:3px;
+  background:linear-gradient(180deg,#fff8c8,#ffd84a 45%,#d99a00);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 2px rgba(50,28,0,.9)) drop-shadow(0 0 14px rgba(40,20,0,.5))}
+</style></head><body><div class="st">
+<div class="bg bgu" id="bgu"></div><div class="bg bgs" id="bg"></div>
+<svg class="grain" width="1080" height="1920"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+<div class="vig"></div><div class="topshade"></div>
+<img class="logo" src="file://__K__/tiger.png">
+<div class="head" id="head"></div>
+<div class="info" id="info"></div>
+<div class="handle">MCVSHET_ENU</div>
+</div>
+<script>
+const d=__DATA__;
+const u=`url('file://__BG__/${d.id}.png')`,sh=(d.shift??150);
+const bg=document.getElementById('bg');bg.style.backgroundImage=u;bg.style.backgroundPosition=`center ${sh}px`;bg.style.setProperty('--m',(sh+220)+'px');
+document.getElementById('bgu').style.backgroundImage=u;
+const h=document.getElementById('head');
+h.innerHTML=`<span class="l l1">${d.l1||'ЧТО ЕСЛИ'}</span><span class="l l2">${d.l2}</span><span class="l l3">${d.l3}</span>
+<span class="l l4"><span class="sh">${d.l4}</span><span class="bd">${d.l4}</span><span class="fill">${d.l4}</span></span>`;
+if(d.top) h.style.top=d.top+'px';
+const info=document.getElementById('info');
+if(d.info){info.innerHTML=d.info}else info.remove();
+if(d.infoBottom) info.style.bottom=d.infoBottom+'px';
+window.fit=()=>{const W=960;
+for(const el of h.querySelectorAll('.l')){
+  let fs=parseFloat(getComputedStyle(el).fontSize);
+  el.style.display='inline-block';
+  while(el.scrollWidth>W && fs>40){fs-=4;el.style.fontSize=fs+'px'}
+  el.style.display='block';
+}};
+</script></body></html>
